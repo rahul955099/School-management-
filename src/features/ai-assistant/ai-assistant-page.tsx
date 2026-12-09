@@ -1,0 +1,28 @@
+import { useSearchParams } from "react-router";
+import { Sparkles } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/common/page-header";
+import { usePortal } from "@/hooks";
+import { AssistantChat } from "./assistant-chat";
+
+const COPY = {
+  student: { title: "AI Study Assistant", description: "Ask doubts, get concepts explained, generate practice questions, summarise chapters and build revision plans." },
+  parent: { title: "AI Assistant", description: "Get plain-language summaries of your child's progress, attendance, fees and school schedule." },
+  teacher: { title: "AI Teaching Assistant", description: "Plan lessons, generate questions and review student insights." },
+  admin: { title: "AI Insights", description: "Ask about school-wide statistics, finances, attendance and operations. Answers respect your role's permissions." },
+};
+
+export default function AIAssistantPage() {
+  const portal = usePortal();
+  const c = COPY[portal];
+  const [params] = useSearchParams();
+  const q = params.get("q")?.slice(0, 500) ?? undefined;
+  return (
+    <div className="flex h-[calc(100dvh-8.5rem)] min-h-[560px] flex-col">
+      <PageHeader title={<span className="flex items-center gap-2"><Sparkles className="size-6 text-primary" /> {c.title}</span>} description={c.description} className="mb-4" />
+      <Card className="flex min-h-0 flex-1 overflow-hidden">
+        <AssistantChat key={q ?? "default"} title={c.title} initialPrompt={q} />
+      </Card>
+    </div>
+  );
+}

@@ -1,0 +1,128 @@
+/**
+ * MOCK AUTHENTICATION — DEVELOPMENT ONLY.
+ * This is not real security: credentials are checked in the browser against fixed demo accounts.
+ * Phase 2 replaces this with server-side sessions (HttpOnly, Secure, SameSite cookies), password
+ * hashing (Argon2id/bcrypt), rate limiting, lockout, and CSRF protection.
+ * Passwords are never written to localStorage/sessionStorage or logged.
+ */
+import { addDays, addHours } from "date-fns";
+import type { Role, SessionUser } from "@/types";
+import { ServiceError, type AuthService, type DemoAccount } from "../contracts";
+import { delay } from "./helpers";
+import { DEMO_IDS, staff } from "./data/db";
+
+const DEMO_PASSWORD = "Demo@1234";
+export const DEMO_OTP = "123456";
+const MAX_ATTEMPTS = 5;
+
+interface MockAccount {
+  user: SessionUser;
+  emails: string[];
+  phone: string;
+  locked?: boolean;
+}
+
+const mk = (role: Role, id: string, name: string, email: string, phone: string, extra: Partial<SessionUser> = {}): MockAccount => ({
+  user: { id, name, email, phone, role, schoolId: "sch_aais", ...extra },
+  emails: [email.toLowerCase()],
+  phone,
+});
+
+const staffName = (role: string, fallback: string) => staff.find((s) => s.role === role)?.name ?? fallback;
+
+const ACCOUNTS: MockAccount[] = [
+  mk("student", "usr_student", "Aarav Sharma", "aarav.sharma@students.aiacharya.edu.in", "9123456780", { profileId: DEMO_IDS.student }),
+  mk("parent", "usr_parent", "Rajesh Sharma", "rajesh.sharma@example.com", "9876543210", { childIds: [DEMO_IDS.student, DEMO_IDS.sibling] }),
+  mk("teacher", "usr_teacher", "Priya Venkatesh", "priya.venkatesh@aiacharya.edu.in", "9849012345", { profileId: DEMO_IDS.teacher }),
+  mk("super_admin", "usr_super_admin", "Vikram Reddy", "superadmin@aiacharya.edu.in", "9000000001"),
+  mk("school_admin", "usr_school_admin", staffName("School Administrator", "Anjali Menon"), "admin@aiacharya.edu.in", "9000000002"),
+  mk("principal", "usr_principal", "Dr. Meenakshi Raghavan", "principal@aiacharya.edu.in", "9000000003"),
+  mk("vice_principal", "usr_vice_principal", staffName("Vice Principal", "Suresh Kulkarni"), "vp@aiacharya.edu.in", "9000000004"),
+  mk("accountant", "usr_accountant", staffName("Accountant", "Ramesh Gupta"), "accounts@aiacharya.edu.in", "9000000005"),
+  mk("hr_manager", "usr_hr_manager", staffName("HR Manager", "Lakshmi Iyer"), "hr@aiacharya.edu.in", "9000000006"),
+  mk("librarian", "usr_librarian", staffName("Librarian", "Usha Nair"), "library@aiacharya.edu.in", "9000000007"),
+  mk("transport_manager", "usr_transport_manager", staffName("Transport Manager", "Ganesh Naidu"), "transport@aiacharya.edu.in", "9000000008"),
+  mk("receptionist", "usr_receptionist", staffName("Receptionist", "Pooja Das"), "frontdesk@aiacharya.edu.in", "9000000009"),
+  // Pre-locked account to demonstrate the locked state.
+  { ...mk("teacher", "usr_locked", "Locked Demo Teacher", "locked@aiacharya.edu.in", "9000000099", { profileId: DEMO_IDS.teacher }), locked: true },
+];
+
+const failedAttempts = new Map<string, number>();
+const otpRequests = new Map<string, { otp: string; expires: number }>();
+const resetTokens = new Map<string, string>();
+
+function findAccount(identifier: string) {
+  const id = identifier.trim().toLowerCase();
+  const digits = id.replace(/\D/g, "");
+  return ACCOUNTS.find((a) => a.emails.includes(id) || (digits.length >= 10 && digits.endsWith(a.phone)));
+}
+
+function mask(identifier: string) {
+  if (identifier.includes("@")) {
+    const [u, d] = identifier.split("@");
+    return `${u!.slice(0, 2)}${"•".repeat(Math.max(2, u!.length - 2))}@${d}`;
+  }
+  const digits = identifier.replace(/\D/g, "").slice(-10);
+  return `+91 ••••• •${digits.slice(-4)}`;
+}
+
+export const mockAuthService: AuthService = {
+  async login({ identifier, password, role, remember }) {
+    await delay(700, 1100);
+    const acct = findAccount(identifier);
+    if (!acct) throw new ServiceError("INVALID_CREDENTIALS", "The email/phone or password is incorrect.");
+    if (acct.locked) throw new ServiceError("ACCOUNT_LOCKED", "This account is locked after too many failed attempts.");
+    if (password !== DEMO_PASSWORD) {
+      const n = (failedAttempts.get(acct.user.id) ?? 0) + 1;
+      failedAttempts.set(acct.user.id, n);
+      if (n >= MAX_ATTEMPTS) {
+        acct.locked = true;
+        throw new ServiceError("ACCOUNT_LOCKED", "Too many failed attempts. Your account has been locked.");
+      }
+      throw new ServiceError("INVALID_CREDENTIALS", "The email/phone or password is incorrect.", { attemptsLeft: MAX_ATTEMPTS - n });
+    }
+    if (acct.user.role !== role) {
+      throw new ServiceError("ROLE_MISMATCH", "This account is not registered for the selected role.", { actualRole: acct.user.role });
+    }
+    failedAttempts.delete(acct.user.id);
+    return {
+      user: structuredClone(acct.user),
+      sessionId: `mock_${crypto.randomUUID()}`,
+      expiresAt: (remember ? addDays(new Date(), 7) : addHours(new Date(), 8)).toISOString(),
+    };
+  },
+  async logout() {
+    await delay(200, 400);
+  },
+  async requestPasswordReset(identifier) {
+    await delay(600, 900);
+    // Respond the same way whether or not the account exists (prevents account enumeration).
+    otpRequests.set(identifier.trim().toLowerCase(), { otp: DEMO_OTP, expires: Date.now() + 10 * 60_000 });
+    return { maskedDestination: mask(identifier), channel: identifier.includes("@") ? "Email" : "SMS", resendAfterSecs: 30 };
+  },
+  async verifyOtp(identifier, otp) {
+    await delay(500, 800);
+    const req = otpRequests.get(identifier.trim().toLowerCase());
+    if (!req || Date.now() > req.expires) throw new ServiceError("OTP_EXPIRED", "This code has expired. Request a new one.");
+    if (otp !== req.otp) throw new ServiceError("INVALID_OTP", "The verification code is incorrect.");
+    const token = crypto.randomUUID();
+    resetTokens.set(token, identifier);
+    return { resetToken: token };
+  },
+  async resetPassword(resetToken) {
+    await delay(600, 900);
+    const identifier = resetTokens.get(resetToken);
+    if (!identifier) throw new ServiceError("SESSION_EXPIRED", "Your reset link has expired. Start again.");
+    resetTokens.delete(resetToken);
+    const acct = findAccount(identifier);
+    if (acct) { acct.locked = false; failedAttempts.delete(acct.user.id); }
+    // Mock: the demo password stays Demo@1234 so other demo users are not affected.
+  },
+  async changePassword(currentPassword) {
+    await delay(600, 900);
+    if (currentPassword !== DEMO_PASSWORD) throw new ServiceError("VALIDATION", "Your current password is incorrect.");
+  },
+  getDemoAccounts(): DemoAccount[] {
+    return ACCOUNTS.filter((a) => !a.locked || a.user.id === "usr_locked").map((a) => ({ role: a.user.role, name: a.user.name, identifier: a.user.email, password: DEMO_PASSWORD }));
+  },
+};
