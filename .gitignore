@@ -57,3 +57,9 @@ desktop.ini
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Test reports & artefacts (Playwright, Vitest)
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/

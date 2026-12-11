@@ -1,4 +1,6 @@
 import { ServiceError, type CollectionService, type ServiceErrorCode } from "../contracts";
+import { toSearchParams } from "@/shared/schemas/pagination";
+import type { Paginated } from "@/types";
 
 /**
  * HTTP client for Phase 2.
@@ -52,6 +54,7 @@ export const qs = (params: Record<string, string | number | undefined | string[]
 export function httpCollection<T extends { id: string }>(path: string): CollectionService<T> {
   return {
     list: () => get<T[]>(path),
+    listPage: (query) => get<Paginated<T>>(`${path}?${toSearchParams(query)}`),
     get: (id) => get<T>(`${path}/${id}`),
     create: (input) => post<T>(path, input),
     update: (id, p) => patch<T>(`${path}/${id}`, p),

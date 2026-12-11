@@ -1,0 +1,17 @@
+{
+  "name": "@ai-acharya/lint-tooling",
+  "private": true,
+  "description": "Isolated ESLint toolchain. typescript-eslint cannot parse with TypeScript 7 (no JS API), so linting uses its own TypeScript 6.0 here while the app keeps TypeScript 7 for type checking and builds.",
+  "type": "module",
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

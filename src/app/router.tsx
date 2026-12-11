@@ -5,6 +5,7 @@ import { PortalLayout } from "./layouts/portal-layout";
 import { RedirectIfAuthenticated, RequireAuth, RequirePermission } from "./guards";
 import { RouteError } from "./route-error";
 import type { Permission } from "@/constants/permissions";
+import type { Portal } from "@/types";
 
 // Every page is code-split so each portal only downloads what it uses.
 const L = (factory: () => Promise<{ default: React.ComponentType }>) => {
@@ -100,6 +101,46 @@ const adminRoutes: RouteObject[] = [
   { path: "settings", element: L(() => import("@/features/settings/admin-settings")) },
 ];
 
+// Platform Super Admin: cross-school administration. No route here exposes school records.
+const platformRoutes: RouteObject[] = [
+  { index: true, element: guard("platform.dashboard", L(() => import("@/features/platform/dashboard"))) },
+  { path: "schools", element: guard("platform.schools.view", L(() => import("@/features/platform/schools"))) },
+  { path: "schools/:schoolId", element: guard("platform.schools.view", L(() => import("@/features/platform/school-detail"))) },
+  { path: "registrations", element: guard("platform.registrations.review", L(() => import("@/features/platform/registrations"))) },
+  { path: "plans", element: guard("platform.subscriptions.view", L(() => import("@/features/platform/plans"))) },
+  { path: "subscriptions", element: guard("platform.subscriptions.view", L(() => import("@/features/platform/subscriptions"))) },
+  { path: "users", element: guard("platform.users.manage", L(() => import("@/features/platform/users"))) },
+  { path: "analytics", element: guard("platform.analytics.view", L(() => import("@/features/platform/analytics"))) },
+  { path: "support", element: guard("platform.support.manage", L(() => import("@/features/platform/support"))) },
+  { path: "notifications", element: shared.notifications() },
+  { path: "audit-logs", element: guard("platform.audit.view", L(() => import("@/features/platform/audit-logs"))) },
+  { path: "settings", element: guard("platform.settings.manage", L(() => import("@/features/platform/settings"))) },
+  // Personal account settings (profile, password, theme) — distinct from platform-wide settings.
+  { path: "account", element: shared.settings() },
+];
+
+// Bus driver: data is scoped to the signed-in driver's own bus and route by the service layer.
+const driverRoutes: RouteObject[] = [
+  { index: true, element: L(() => import("@/features/driver/dashboard")) },
+  { path: "trip", element: guard("driver.trip.manage", L(() => import("@/features/driver/trip"))) },
+  { path: "pickup", element: guard("driver.trip.manage", named(() => import("@/features/driver/boarding"), "PickupPage")) },
+  { path: "drop-off", element: guard("driver.trip.manage", named(() => import("@/features/driver/boarding"), "DropOffPage")) },
+  { path: "bus", element: guard("driver.route.view", L(() => import("@/features/driver/bus"))) },
+  { path: "route", element: guard("driver.route.view", L(() => import("@/features/driver/route"))) },
+  { path: "checklist", element: guard("driver.vehicle.checklist", L(() => import("@/features/driver/checklist"))) },
+  { path: "gps", element: guard("driver.route.view", L(() => import("@/features/driver/gps"))) },
+  { path: "verification", element: guard("driver.verify", L(() => import("@/features/driver/verification"))) },
+  { path: "attendance", element: L(() => import("@/features/driver/attendance")) },
+  { path: "history", element: guard("driver.trip.manage", L(() => import("@/features/driver/history"))) },
+  { path: "profile", element: L(() => import("@/features/driver/profile")) },
+  { path: "emergency", element: L(() => import("@/features/driver/emergency")) },
+  { path: "notifications", element: shared.notifications() },
+  { path: "settings", element: shared.settings() },
+];
+
+/** Route tables per portal (exported for navigation/permission consistency tests). */
+export const PORTAL_ROUTES = { student: studentRoutes, parent: parentRoutes, teacher: teacherRoutes, admin: adminRoutes, platform: platformRoutes, driver: driverRoutes } satisfies Record<Portal, RouteObject[]>;
+
 export const router = createBrowserRouter([
   { path: "/", element: <Navigate to="/login" replace />, errorElement: <RouteError /> },
   {
@@ -118,11 +159,11 @@ export const router = createBrowserRouter([
   },
   { path: "unauthorized", element: named(status, "UnauthorizedPage") },
   { path: "logout", element: named(status, "LogoutPage") },
-  ...(["student", "parent", "teacher", "admin"] as const).map((portal) => ({
+  ...(Object.keys(PORTAL_ROUTES) as Portal[]).map((portal) => ({
     path: portal,
     element: <RequireAuth portal={portal} />,
     errorElement: <RouteError />,
-    children: [{ element: <PortalLayout />, children: { student: studentRoutes, parent: parentRoutes, teacher: teacherRoutes, admin: adminRoutes }[portal] }],
+    children: [{ element: <PortalLayout />, children: PORTAL_ROUTES[portal] }],
   })),
   { path: "*", element: named(status, "NotFoundPage") },
 ]);

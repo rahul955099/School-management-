@@ -2,12 +2,16 @@ import * as React from "react";
 import { useLocation } from "react-router";
 import { Sparkles, X } from "lucide-react";
 import { Dialog, DialogTitle, SheetContent } from "@/components/ui/dialog";
+import { hasAssistant } from "@/constants/roles";
+import { usePortal } from "@/hooks";
 import { AssistantChat } from "./assistant-chat";
 
 /** Floating ✦ button that opens the assistant in a side panel from any page. */
 export function FloatingAssistant() {
   const [open, setOpen] = React.useState(false);
   const { pathname } = useLocation();
+  const portal = usePortal();
+  if (!hasAssistant(portal)) return null;
   if (pathname.endsWith("/ai-assistant") || pathname.includes("/mock-tests/take")) return null;
   return (
     <>

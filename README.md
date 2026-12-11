@@ -1,6 +1,6 @@
-# AI Acharya — School Management & Learning Ecosystem (Frontend, Phase 1)
+# AI Acharya — AI-Powered School Management & Learning Platform (Frontend, Phase 2)
 
-A frontend-only school ERP covering four portals: Student, Parent, Teacher and Admin. The Admin portal serves 9 staff roles, giving 12 roles in all. It includes a role-aware AI assistant.
+A frontend-only multi-school ERP covering six portals: Student, Parent, Teacher, Admin, Platform and Driver. The Admin portal serves 9 school staff roles (including the School Owner / Super Admin). The Platform portal serves the Platform Super Admin, who runs the SaaS across schools, and the Driver portal serves bus drivers: 14 roles in all. It includes a role-aware AI assistant in the four school portals.
 
 Phase 1 runs entirely in the browser against **mock services**. Every screen, form and button works against seeded Indian sample data (₹ INR, +91 mobiles), and real HTTP implementations are wired to the same interfaces, ready for the Phase 2 backend.
 
@@ -18,6 +18,20 @@ npm run typecheck
 
 Requires Node.js 20.19+ or 22.12+ (Vite requirement).
 
+### Quality checks
+
+```bash
+npm run lint:setup              # once: installs the isolated ESLint toolchain in tools/lint
+npm run lint                    # ESLint (TypeScript, React hooks, jsx-a11y)
+npm run format:check            # Prettier (new/test files; see docs/QUALITY.md)
+npm run typecheck               # tsc -b: app, configs, unit and e2e tests
+npm run test                    # Vitest + React Testing Library (unit/component)
+npm run test:e2e                # Playwright in your installed Chrome (routes, roles, responsive, axe)
+npm run check                   # lint + typecheck + unit tests + production build
+```
+
+Details, conventions and the accessibility review are in [docs/QUALITY.md](docs/QUALITY.md).
+
 > If `VITE_USE_MOCK_API` is not set, the app runs in **mock mode** (demo accounts and sample data are bundled). Set `VITE_USE_MOCK_API=false` for any deployed build.
 
 ## Demo accounts (mock mode only)
@@ -29,7 +43,8 @@ Open **"Development only: demo accounts"** on the sign-in page and click an acco
 | Student | aarav.sharma@students.aiacharya.edu.in |
 | Parent / Guardian | rajesh.sharma@example.com (two children) |
 | Teacher | priya.venkatesh@aiacharya.edu.in |
-| School Super Admin | superadmin@aiacharya.edu.in |
+| Platform Super Admin | platform@aiacharya.app (all schools; no student records) |
+| School Owner / Super Admin | superadmin@aiacharya.edu.in |
 | School Administrator | admin@aiacharya.edu.in |
 | Principal / Vice Principal | principal@ / vp@aiacharya.edu.in |
 | Accountant | accounts@aiacharya.edu.in |
@@ -37,13 +52,21 @@ Open **"Development only: demo accounts"** on the sign-in page and click an acco
 | Librarian | library@aiacharya.edu.in |
 | Transport Manager | transport@aiacharya.edu.in |
 | Receptionist | frontdesk@aiacharya.edu.in |
+| Bus Driver | driver@aiacharya.edu.in (bus 3, route R3) |
 
 - **Password:** every demo account uses the password `Demo@1234`.
 - **One-time code:** the password-reset OTP is `123456`.
 - **Locked account:** `locked@aiacharya.edu.in` demonstrates the locked-account flow.
+- **Deactivated account:** `inactive@aiacharya.edu.in` (choose School staff → Receptionist) shows the account-deactivated message.
+- **Driver identity check:** face verification is simulated (no camera is opened). The one-time code alternative is `123456`.
 - **Lockout:** five wrong passwords also lock any account.
 
-Each admin role sees only the modules and actions its permissions allow. Use the Super Admin account to see everything.
+Each admin role sees only the modules and actions its permissions allow. Use the School Owner / Super Admin account to see every school module. The Platform Super Admin has platform permissions only and cannot open any school portal.
+
+### Platform and Driver portals (Phase 2)
+
+- **Platform** (`/platform`): dashboard, school management (search, status filter, details, activate/deactivate with an audit-logged reason), registration review, subscription plans and overview, platform users, analytics, support tickets, notifications, audit logs and settings. It shows school-level aggregate counts only. Revenue and plan prices are sample figures; **no payment is processed**.
+- **Driver** (`/driver`, mobile-first): dashboard, trip management (start, pause, resume, stop arrivals, end), student pickup and drop-off, vehicle checklist, simulated GPS, simulated face verification with OTP and Transport Manager approval alternatives, attendance, trip history, profile and emergency support. The mock driver service resolves the bus and route from the session, so a driver sees only students on their own route: first name and last initial, class and stop. A guardian's phone is shown only on request during a running trip, and each view is audit-logged.
 
 ## What's included
 
@@ -104,7 +127,7 @@ Moving to the real backend means setting `VITE_USE_MOCK_API=false` and `VITE_API
 - Teacher AI tools produce **drafts**. Copy and download stay disabled until the teacher ticks "I have reviewed this". The admin setting requiring teacher review cannot be switched off.
 - All AI replies in Phase 1 are mock responses. No AI provider is called from the browser.
 
-## Known limitations (Phase 1)
+## Known limitations (Phases 1–2)
 
 - **Mock data lives in memory.** A full page reload resets it to the seed.
   - UI preferences, the session, the in-progress mock test and admin system settings do persist.
@@ -115,6 +138,9 @@ Moving to the real backend means setting `VITE_USE_MOCK_API=false` and `VITE_API
 - **Timetable substitute finder** is informational: it lists free teachers but does not create substitution records.
 - **Payments, SMS and email** are simulated; delivery counts are generated by the mock.
 - **PDF export** uses the browser print dialog ("Save as PDF"), so pop-ups must be allowed.
+- **Platform and driver state** (school status changes, registration decisions, trips, checklists, verification) is kept in memory and resets on reload.
+- **Face verification, GPS, emergency alerts and the Transport Manager approval are simulated.** No camera, location, SMS or notification is used; the approval arrives automatically after a few seconds.
+- **Platform users** are read-only (no invite/remove until the backend exists).
 - **Bundle size:** the charting library makes a ~500 kB lazy-loaded chunk that only loads on pages with charts.
 
 ## Phase 2 checklist
@@ -130,6 +156,7 @@ Moving to the real backend means setting `VITE_USE_MOCK_API=false` and `VITE_API
 - [ ] File storage with virus scanning for uploads (assignments, documents, logos)
 - [ ] WebSocket/SSE for notifications and messages; live GPS for transport
 - [ ] Persist the permission matrix and drive `useCan()` from the server
-- [ ] End-to-end tests (Playwright), accessibility audit (axe), i18n (Hindi/Telugu)
+- [x] End-to-end tests (Playwright) and automated accessibility audit (axe): added in foundation hardening, see [docs/QUALITY.md](docs/QUALITY.md)
+- [ ] Manual screen-reader pass (NVDA/TalkBack), i18n (Hindi/Telugu)
 
 See also [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).

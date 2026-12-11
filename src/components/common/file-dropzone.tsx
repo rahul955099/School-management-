@@ -58,8 +58,7 @@ export function FileDropzone({
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); add(e.dataTransfer.files); }}
-        aria-invalid={!!shownError}
-        aria-describedby={id ? `${id}-help` : undefined}
+        aria-describedby={id ? [`${id}-help`, shownError && `${id}-error`].filter(Boolean).join(" ") : undefined}
         className={cn(
           "flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-7 text-center transition",
           drag ? "border-primary bg-primary/5" : "border-input hover:border-primary/50 hover:bg-accent/40",
@@ -75,7 +74,7 @@ export function FileDropzone({
         </span>
       </button>
       <input ref={inputRef} type="file" multiple={maxFiles > 1} className="sr-only" tabIndex={-1} accept={accept.map((a) => `.${a}`).join(",")} onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
-      {shownError && <p className="text-xs font-medium text-destructive" role="alert">{shownError}</p>}
+      {shownError && <p id={id ? `${id}-error` : undefined} className="text-xs font-medium text-destructive" role="alert">{shownError}</p>}
       {value.length > 0 && (
         <ul className="space-y-2">
           {value.map((f) => (

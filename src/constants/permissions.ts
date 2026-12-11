@@ -34,7 +34,23 @@ export type Permission =
   | "permissions.manage"
   | "reports.view"
   | "settings.manage"
-  | "ai.use";
+  | "ai.use"
+  // Platform (all schools). Only the Platform Super Admin has these.
+  | "platform.dashboard"
+  | "platform.schools.view"
+  | "platform.schools.manage"
+  | "platform.registrations.review"
+  | "platform.subscriptions.view"
+  | "platform.users.manage"
+  | "platform.analytics.view"
+  | "platform.support.manage"
+  | "platform.audit.view"
+  | "platform.settings.manage"
+  // Bus driver (own assigned bus and route only).
+  | "driver.trip.manage"
+  | "driver.route.view"
+  | "driver.vehicle.checklist"
+  | "driver.verify";
 
 const ALL: Permission[] = [
   "admin.dashboard", "school.profile", "admissions.view", "admissions.approve", "students.view", "students.manage",
@@ -44,7 +60,25 @@ const ALL: Permission[] = [
   "users.manage", "permissions.manage", "reports.view", "settings.manage", "ai.use",
 ];
 
+/** School-level permissions (unchanged from Phase 1). */
+export const SCHOOL_PERMISSIONS: readonly Permission[] = ALL;
+
+/**
+ * Platform permissions. Deliberately contain NO school permission (e.g. students.view):
+ * the platform team manages schools and subscriptions, never individual student records.
+ */
+export const PLATFORM_PERMISSIONS: readonly Permission[] = [
+  "platform.dashboard", "platform.schools.view", "platform.schools.manage", "platform.registrations.review", "platform.subscriptions.view",
+  "platform.users.manage", "platform.analytics.view", "platform.support.manage", "platform.audit.view", "platform.settings.manage",
+];
+
+/** Bus driver: own trip, own route and own vehicle only. No academic, fee or health data. */
+export const DRIVER_PERMISSIONS: readonly Permission[] = ["driver.trip.manage", "driver.route.view", "driver.vehicle.checklist", "driver.verify"];
+
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
+  platform_super_admin: [...PLATFORM_PERMISSIONS],
+  bus_driver: [...DRIVER_PERMISSIONS],
+  // School Owner / Super Admin: every school permission for their own school; no platform permission.
   super_admin: ALL,
   school_admin: ALL.filter((p) => p !== "permissions.manage"),
   principal: ALL.filter((p) => !["users.manage", "permissions.manage", "fees.refund", "settings.manage"].includes(p)),

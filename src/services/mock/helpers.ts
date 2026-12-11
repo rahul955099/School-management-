@@ -1,5 +1,8 @@
 import { ServiceError, type CollectionService } from "../contracts";
 import { uid } from "@/lib/utils";
+import { paginate } from "@/shared/schemas/pagination";
+import { useAuthStore } from "@/store/auth-store";
+import type { Role, SessionUser } from "@/types";
 
 /** Simulated network latency so loading states are visible during development. */
 export async function delay(min = 220, max = 600) {
@@ -18,6 +21,10 @@ export function createCollection<T extends { id: string }>(name: string, store: 
     async list() {
       await delay();
       return clone(store);
+    },
+    async listPage(query) {
+      await delay();
+      return clone(paginate(store, query));
     },
     async get(id) {
       await delay(120, 300);
@@ -45,4 +52,16 @@ export function createCollection<T extends { id: string }>(name: string, store: 
       store.splice(idx, 1);
     },
   };
+}
+
+/**
+ * Simulates the server-side authorization a real backend performs on every request:
+ * resolves the caller from the (mock) session and rejects roles that may not call the method.
+ * DEVELOPMENT ONLY — the authoritative check belongs on the server.
+ */
+export function requireCaller(...roles: Role[]): SessionUser {
+  const user = useAuthStore.getState().session?.user;
+  if (!user) throw new ServiceError("SESSION_EXPIRED", "Your session has ended. Sign in again.");
+  if (!roles.includes(user.role)) throw new ServiceError("FORBIDDEN", "Your role does not have access to this resource.");
+  return user;
 }

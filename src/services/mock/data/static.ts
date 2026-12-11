@@ -80,6 +80,17 @@ export const notificationsByPortal: Record<Portal, AppNotification[]> = {
     n("nt_a5", "Results ready for publication", "Unit Test 2 marks are complete for 31 of 33 classes.", "Examinations", atTime(-2, "14:30"), true, "/admin/examinations"),
     n("nt_a6", "Low stock: chemistry reagents", "3 laboratory items are below minimum stock.", "Announcements", atTime(-3, "11:20"), true, "/admin/inventory"),
   ],
+  platform: [
+    n("nt_p1", "3 school registrations awaiting review", "Sri Chaitanya Vidyalaya, Greenwood High and Little Lotus have submitted applications.", "Announcements", atTime(0, "08:40"), false, "/platform/registrations", "high"),
+    n("nt_p2", "Trial ending in 3 days", "Sunrise Public School's 30-day trial ends soon. No plan selected yet.", "Fees", atTime(0, "07:15"), false, "/platform/subscriptions"),
+    n("nt_p3", "Urgent support ticket", "Delhi Modern School reports SMS delivery delays.", "Announcements", atTime(-1, "17:52"), false, "/platform/support"),
+    n("nt_p4", "Monthly platform report ready", "November: 4 new schools, 2 upgrades, 99.96% uptime.", "Announcements", atTime(-3, "09:00"), true, "/platform/analytics"),
+  ],
+  driver: [
+    n("nt_d1", "Complete today's vehicle checklist", "Submit the pre-trip checklist before starting the morning trip.", "Transport", atTime(0, "06:40"), false, "/driver/checklist", "high"),
+    n("nt_d2", "Route update: Jubilee Hills Check Post", "Use the service lane near Jubilee Hills Check Post this week (road works).", "Transport", atTime(-1, "18:10"), false, "/driver/route"),
+    n("nt_d3", "Insurance renewal due", "Your bus insurance expires in 18 days. The transport office will handle renewal.", "Transport", atTime(-2, "11:00"), true, "/driver/bus"),
+  ],
 };
 
 // ---------------- Conversations ----------------
@@ -259,7 +270,7 @@ export const userAccounts: UserAccount[] = [
   ...students.slice(0, 30).map((s) => ({ id: `ua_${s.id}`, name: s.name, email: s.email, phone: s.phone, username: s.admissionNo.replace(/\//g, "").toLowerCase(), role: "student" as const, status: "Active" as const, lastLogin: atTime(-rng.int(0, 14), "18:40"), createdAt: s.admissionDate, twoFactor: false })),
   ...students.slice(0, 20).map((s) => ({ id: `ua_p_${s.id}`, name: s.guardians[0]!.name, email: s.guardians[0]!.email, phone: s.guardians[0]!.phone, username: s.guardians[0]!.email.split("@")[0]!, role: "parent" as const, status: (rng.chance(0.15) ? "Invited" : "Active") as UserAccount["status"], lastLogin: atTime(-rng.int(0, 20), "21:05"), createdAt: s.admissionDate, twoFactor: false })),
 ];
-userAccounts[3] && (userAccounts[3].status = "Locked");
+if (userAccounts[3]) userAccounts[3].status = "Locked";
 export const auditLogs: AuditLog[] = Array.from({ length: 60 }, (_, i) => {
   const acts: [string, string, string][] = [
     ["Login", "Session", "Successful sign-in"], ["Updated", "Student", "Changed guardian phone number"], ["Approved", "Admission", "Approved application APP-2027-0107"],

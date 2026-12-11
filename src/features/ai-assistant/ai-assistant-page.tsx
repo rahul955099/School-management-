@@ -5,11 +5,16 @@ import { PageHeader } from "@/components/common/page-header";
 import { usePortal } from "@/hooks";
 import { AssistantChat } from "./assistant-chat";
 
-const COPY = {
+import type { Portal } from "@/types";
+
+// The platform and driver portals do not route to this page in Phase 2; their entries keep the map total.
+const COPY: Record<Portal, { title: string; description: string }> = {
   student: { title: "AI Study Assistant", description: "Ask doubts, get concepts explained, generate practice questions, summarise chapters and build revision plans." },
   parent: { title: "AI Assistant", description: "Get plain-language summaries of your child's progress, attendance, fees and school schedule." },
   teacher: { title: "AI Teaching Assistant", description: "Plan lessons, generate questions and review student insights." },
   admin: { title: "AI Insights", description: "Ask about school-wide statistics, finances, attendance and operations. Answers respect your role's permissions." },
+  platform: { title: "AI Assistant", description: "Not available in the platform portal." },
+  driver: { title: "AI Assistant", description: "Not available in the driver portal." },
 };
 
 export default function AIAssistantPage() {

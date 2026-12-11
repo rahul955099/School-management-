@@ -69,10 +69,10 @@ export default function TeacherDashboard() {
                       {d.todaySchedule.map((s) => {
                         const st = slotStatus(s, now, true);
                         return (
-                          <li key={s.id} className={cn("flex items-center gap-3 rounded-xl border p-3", subjectTone(s.subject), st === "live" && "ring-2 ring-primary", st === "done" && "opacity-60")}>
+                          <li key={s.id} className={cn("flex items-center gap-3 rounded-xl border p-3", subjectTone(s.subject), st === "live" && "ring-2 ring-primary", st === "done" && "border-dashed")}>
                             <div className="flex size-9 items-center justify-center rounded-lg bg-white/70 font-display font-bold dark:bg-black/20">{s.period}</div>
                             <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{s.className ?? s.subject}</p><p className="text-xs opacity-80">{s.subject} · {s.room}</p></div>
-                            <div className="text-right text-xs font-medium">{to12h(s.start)}{st === "live" && <Badge variant="solid" className="mt-1 block">Live</Badge>}</div>
+                            <div className="text-right text-xs font-medium">{to12h(s.start)}{st === "live" && <Badge variant="solid" className="mt-1 block">Live</Badge>}{st === "done" && <Badge variant="muted" className="mt-1 block">Done</Badge>}</div>
                           </li>
                         );
                       })}

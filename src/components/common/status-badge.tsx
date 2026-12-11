@@ -20,6 +20,12 @@ const MAP: Record<string, BadgeVariant> = {
   Issued: "info", Returned: "success", Reserved: "violet",
   // risk
   High: "destructive", Medium: "warning", Low: "success", Closed: "muted",
+  // platform: schools, subscriptions, registrations, support
+  Trial: "cyan", Trialing: "cyan", "Grace period": "warning", Expired: "destructive", "Pending review": "warning", "Needs information": "info",
+  Open: "info", "In progress": "info", "Waiting on school": "muted", Resolved: "success", Urgent: "destructive",
+  // driver: trips, boarding, verification
+  "Not started": "muted", Paused: "warning", Cancelled: "muted", Waiting: "muted", "Picked up": "info", "Dropped off": "success",
+  Verified: "success", "Not verified": "muted", Failed: "destructive", "Awaiting approval": "warning",
 };
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {

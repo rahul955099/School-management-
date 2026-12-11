@@ -21,6 +21,9 @@ import { DataTable, type Column } from "@/components/data-display/data-table";
 import { useCan } from "@/hooks";
 import { useUser } from "@/store/auth-store";
 import { ROLES, ROLE_LIST } from "@/constants/roles";
+
+/** Roles a school can assign. Platform roles are managed only by the platform team. */
+const SCHOOL_ROLES = ROLE_LIST.filter((r) => r.portal !== "platform");
 import { PERMISSION_GROUPS } from "@/constants/permissions";
 import { services } from "@/services";
 import { formatDateTime, timeAgo } from "@/lib/format";
@@ -84,7 +87,7 @@ function Accounts() {
   const fields: FieldConfig[] = [
     { name: "name", label: "Full name", required: true }, { name: "username", label: "Username", required: true, hint: "Lowercase, used to sign in" },
     { name: "email", label: "Email", type: "email", required: true }, { name: "phone", label: "Mobile", type: "phone", required: true },
-    { name: "role", label: "Role", type: "select", required: true, options: ROLE_LIST.map((r) => ({ value: r.role, label: r.label })) },
+    { name: "role", label: "Role", type: "select", required: true, options: SCHOOL_ROLES.map((r) => ({ value: r.role, label: r.label })) },
     { name: "twoFactor", label: "Require two-factor authentication", type: "switch", hint: "OTP at every sign-in" },
   ];
   const columns: Column<UserAccount>[] = [
@@ -100,7 +103,7 @@ function Accounts() {
         entityName="User" queryKey={["users"]} service={services.admin.collections.users} columns={columns} fields={fields} schema={schema} titleOf={(u) => u.name}
         canCreate canEdit canDelete
         searchText={(u) => `${u.name} ${u.email} ${u.username} ${u.phone}`}
-        filters={[{ id: "role", label: "Role", options: ROLE_LIST.map((r) => ({ value: r.role, label: r.label })), predicate: (u, v) => u.role === v }, { id: "status", label: "Status", options: ["Active", "Inactive", "Locked", "Invited"].map((s) => ({ value: s, label: s })), predicate: (u, v) => u.status === v }]}
+        filters={[{ id: "role", label: "Role", options: SCHOOL_ROLES.map((r) => ({ value: r.role, label: r.label })), predicate: (u, v) => u.role === v }, { id: "status", label: "Status", options: ["Active", "Inactive", "Locked", "Invited"].map((s) => ({ value: s, label: s })), predicate: (u, v) => u.status === v }]}
         exportColumns={[{ header: "Name", value: (u) => u.name }, { header: "Username", value: (u) => u.username }, { header: "Email", value: (u) => u.email }, { header: "Role", value: (u) => ROLES[u.role].label }, { header: "Status", value: (u) => u.status }, { header: "2FA", value: (u) => (u.twoFactor ? "Yes" : "No") }]}
         deleteWarning={(u) => `${u.name}'s account will be permanently deleted and they will lose access immediately. Deactivating is usually safer.`}
         toForm={(u) => (u ? { name: u.name, email: u.email, phone: u.phone, role: u.role, username: u.username, twoFactor: u.twoFactor } : { name: "", email: "", phone: "", role: "receptionist", username: "", twoFactor: true })}

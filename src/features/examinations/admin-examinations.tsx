@@ -25,9 +25,11 @@ import { dateString, intInRange, requiredText } from "@/lib/validation";
 import type { Exam } from "@/types";
 import { to12h } from "@/features/student/helpers";
 import { printMarksheet } from "@/features/teacher/exams";
+import { paginate } from "@/shared/schemas/pagination";
 
 const examCollection: CollectionService<Exam> = {
   list: () => services.exams.list(),
+  listPage: async (query) => paginate(await services.exams.list(), query),
   get: async (id) => { const e = (await services.exams.list()).find((x) => x.id === id); if (!e) throw new Error("Exam not found"); return e; },
   create: (input) => services.exams.create(input),
   update: (id, patch) => services.exams.update(id, patch),

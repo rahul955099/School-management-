@@ -10,6 +10,8 @@ import type { Role, SessionUser } from "@/types";
 import { ServiceError, type AuthService, type DemoAccount } from "../contracts";
 import { delay } from "./helpers";
 import { DEMO_IDS, staff } from "./data/db";
+import { drivers } from "./data/static";
+import { SCHOOL_NAME } from "@/constants";
 
 const DEMO_PASSWORD = "Demo@1234";
 export const DEMO_OTP = "123456";
@@ -20,10 +22,12 @@ interface MockAccount {
   emails: string[];
   phone: string;
   locked?: boolean;
+  /** Deactivated by an administrator (demo of the account-status message). */
+  disabled?: boolean;
 }
 
 const mk = (role: Role, id: string, name: string, email: string, phone: string, extra: Partial<SessionUser> = {}): MockAccount => ({
-  user: { id, name, email, phone, role, schoolId: "sch_aais", ...extra },
+  user: { id, name, email, phone, role, schoolId: "sch_aais", schoolName: SCHOOL_NAME, ...extra },
   emails: [email.toLowerCase()],
   phone,
 });
@@ -31,6 +35,8 @@ const mk = (role: Role, id: string, name: string, email: string, phone: string, 
 const staffName = (role: string, fallback: string) => staff.find((s) => s.role === role)?.name ?? fallback;
 
 const ACCOUNTS: MockAccount[] = [
+  // Platform operator: not attached to any school (schoolId "platform").
+  mk("platform_super_admin", "usr_platform", "Nandini Rao", "platform@aiacharya.app", "9000000011", { schoolId: "platform", schoolName: "AI Acharya Platform" }),
   mk("student", "usr_student", "Aarav Sharma", "aarav.sharma@students.aiacharya.edu.in", "9123456780", { profileId: DEMO_IDS.student }),
   mk("parent", "usr_parent", "Rajesh Sharma", "rajesh.sharma@example.com", "9876543210", { childIds: [DEMO_IDS.student, DEMO_IDS.sibling] }),
   mk("teacher", "usr_teacher", "Priya Venkatesh", "priya.venkatesh@aiacharya.edu.in", "9849012345", { profileId: DEMO_IDS.teacher }),
@@ -43,6 +49,10 @@ const ACCOUNTS: MockAccount[] = [
   mk("librarian", "usr_librarian", staffName("Librarian", "Usha Nair"), "library@aiacharya.edu.in", "9000000007"),
   mk("transport_manager", "usr_transport_manager", staffName("Transport Manager", "Ganesh Naidu"), "transport@aiacharya.edu.in", "9000000008"),
   mk("receptionist", "usr_receptionist", staffName("Receptionist", "Pooja Das"), "frontdesk@aiacharya.edu.in", "9000000009"),
+  // Linked to driver drv_3, who drives bus veh_3 on route rt_03.
+  mk("bus_driver", "usr_bus_driver", drivers[2]?.name ?? "Demo Driver", "driver@aiacharya.edu.in", "9000000010", { profileId: "drv_3" }),
+  // Deactivated account to demonstrate the account-status message.
+  { ...mk("receptionist", "usr_disabled", "Deactivated Demo User", "inactive@aiacharya.edu.in", "9000000098"), disabled: true },
   // Pre-locked account to demonstrate the locked state.
   { ...mk("teacher", "usr_locked", "Locked Demo Teacher", "locked@aiacharya.edu.in", "9000000099", { profileId: DEMO_IDS.teacher }), locked: true },
 ];
@@ -81,6 +91,7 @@ export const mockAuthService: AuthService = {
       }
       throw new ServiceError("INVALID_CREDENTIALS", "The email/phone or password is incorrect.", { attemptsLeft: MAX_ATTEMPTS - n });
     }
+    if (acct.disabled) throw new ServiceError("ACCOUNT_DISABLED", "This account has been deactivated by your administrator. Contact your school office (or the platform team) to restore access.");
     if (acct.user.role !== role) {
       throw new ServiceError("ROLE_MISMATCH", "This account is not registered for the selected role.", { actualRole: acct.user.role });
     }

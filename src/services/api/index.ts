@@ -3,11 +3,11 @@
  * Endpoints follow REST conventions; adjust paths to the final backend API specification.
  * Pagination/filtering for large collections should move server-side when these are wired up.
  */
-import type { Services } from "../contracts";
+import { ServiceError, type Services } from "../contracts";
 import { del, get, httpCollection, patch, post, put, qs, streamText } from "./http";
 import type { Portal } from "@/types";
 
-const PROMPTS: Record<Portal, string[]> = { student: [], parent: [], teacher: [], admin: [] };
+const PROMPTS: Record<Portal, string[]> = { student: [], parent: [], teacher: [], admin: [], platform: [], driver: [] };
 
 export const apiServices: Services = {
   auth: {
@@ -172,4 +172,49 @@ export const apiServices: Services = {
   },
   search: { search: (_u, query, types) => get(`/search${qs({ q: query, types })}`) },
   profile: { updateProfile: (_u, p) => patch("/me", p) },
+  // Platform administration. The backend must authorise every call as Platform Super Admin.
+  platform: {
+    overview: () => get("/platform/overview"),
+    listSchools: (q = {}) => get(`/platform/schools${qs({ q: q.q, status: q.status, planId: q.planId })}`),
+    getSchool: (id) => get(`/platform/schools/${id}`),
+    setSchoolStatus: (id, status, reason) => post(`/platform/schools/${id}/status`, { status, reason }),
+    listRegistrations: () => get("/platform/registrations"),
+    reviewRegistration: (id, decision, note) => post(`/platform/registrations/${id}/review`, { decision, note }),
+    listPlans: () => get("/platform/plans"),
+    listSubscriptionAlerts: () => get("/platform/subscriptions/alerts"),
+    listPlatformUsers: () => get("/platform/users"),
+    analytics: () => get("/platform/analytics"),
+    listSupportTickets: () => get("/platform/support/tickets"),
+    updateTicket: (id, p) => patch(`/platform/support/tickets/${id}`, p),
+    listAuditLogs: () => get("/platform/audit-logs"),
+    getSettings: () => get("/platform/settings"),
+    updateSettings: (p) => patch("/platform/settings", p),
+  },
+  // Driver endpoints are scoped by the session: the server resolves the driver, bus and route.
+  driver: {
+    getDashboard: () => get("/driver/me/dashboard"),
+    getProfile: () => get("/driver/me"),
+    getTodayTrip: () => get("/driver/me/trips/today"),
+    startTrip: () => post("/driver/me/trips/today/start"),
+    pauseTrip: (reason) => post("/driver/me/trips/today/pause", { reason }),
+    resumeTrip: () => post("/driver/me/trips/today/resume"),
+    endTrip: () => post("/driver/me/trips/today/end"),
+    arriveAtStop: () => post("/driver/me/trips/today/arrive"),
+    markStudent: (studentId, status) => post(`/driver/me/trips/today/students/${studentId}`, { status }),
+    getTripHistory: () => get("/driver/me/trips"),
+    getChecklist: () => get("/driver/me/checklist/today"),
+    submitChecklist: (input) => put("/driver/me/checklist/today", input),
+    getVerification: () => get("/driver/me/verification"),
+    // A real implementation must use a vetted liveness/face-match provider with explicit consent (Phase 3+).
+    startFaceVerification: () => Promise.reject(new ServiceError("FORBIDDEN", "Face verification is not available yet. Use a one-time code.")),
+    requestVerificationOtp: () => post("/driver/me/verification/otp"),
+    verifyVerificationOtp: (otp) => post("/driver/me/verification/otp/verify", { otp }),
+    requestManagerApproval: (reason) => post("/driver/me/verification/approval", { reason }),
+    getAttendance: () => get("/driver/me/attendance"),
+    checkIn: () => post("/driver/me/attendance/check-in"),
+    checkOut: () => post("/driver/me/attendance/check-out"),
+    getGpsTrack: () => get("/driver/me/gps"),
+    getStudentEmergencyContact: (studentId) => get(`/driver/me/trips/today/students/${studentId}/emergency-contact`),
+    raiseEmergency: (input) => post("/driver/me/emergencies", input),
+  },
 };

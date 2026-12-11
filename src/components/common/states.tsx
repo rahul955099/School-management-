@@ -51,7 +51,7 @@ export function ErrorState({ title = "Something went wrong", error, onRetry, cla
 
 export function PageSkeleton({ stats = 4, variant = "dashboard" }: { stats?: number; variant?: "dashboard" | "table" | "cards" }) {
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Loading">
+    <div className="space-y-6" role="status" aria-busy="true" aria-label="Loading">
       <div className="space-y-2">
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-4 w-96 max-w-full" />

@@ -368,14 +368,13 @@ for (const s of students) {
   TERMS.forEach((t, ti) => {
     const roll = rng.next();
     let status: FeeInvoice["status"];
-    let paid: number;
     if (ti === 0) { status = roll < 0.985 ? "Paid" : "Overdue"; }
     else if (ti === 1) { status = roll < 0.88 ? "Paid" : roll < 0.94 ? "Partially Paid" : "Overdue"; }
     else { status = roll < 0.42 ? "Paid" : roll < 0.5 ? "Partially Paid" : "Pending"; }
     if (s.id === DEMO_IDS.student) status = ti < 2 ? "Paid" : "Pending";
     if (s.id === DEMO_IDS.sibling) status = ti === 0 ? "Paid" : ti === 1 ? "Partially Paid" : "Pending";
     const net = amount - discount;
-    paid = status === "Paid" ? net : status === "Partially Paid" ? Math.round(net * 0.5) : 0;
+    const paid = status === "Paid" ? net : status === "Partially Paid" ? Math.round(net * 0.5) : 0;
     const inv: FeeInvoice = {
       id: `inv_${pad(invSeq, 5)}`, invoiceNo: `INV-2026-${pad(invSeq++, 5)}`, studentId: s.id, studentName: s.name, className: `${s.grade}-${s.section}`,
       term: t.term, issueDate: iso(t.issue), dueDate: iso(t.due), items, amount, discount, paid, status,

@@ -22,7 +22,7 @@ export function ChildTabs({ className }: { className?: string }) {
           onClick={() => setSelected(c.id)}
           className={cn("flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition", c.id === childId ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-accent hover:text-foreground")}
         >
-          <Avatar name={c.name} size="xs" /> {c.name.split(" ")[0]} <span className="text-xs opacity-75">{c.grade}-{c.section}</span>
+          <Avatar name={c.name} size="xs" /> {c.name.split(" ")[0]} <span className="text-xs">{c.grade}-{c.section}</span>
         </button>
       ))}
     </div>
