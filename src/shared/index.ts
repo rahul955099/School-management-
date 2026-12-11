@@ -9,3 +9,4 @@ export * from "./validation/primitives";
 export * from "./constants/phone";
 export * from "./schemas/pagination";
 export * from "./schemas/auth";
+export * from "./constants/permissions";

@@ -13,10 +13,14 @@ import { PasswordField, PhoneField, SelectField, TextField } from "@/components/
 import { ROLES, ROLE_LIST, PORTAL_HOME, portalForRole } from "@/constants/roles";
 import { email, phoneWithCountry } from "@/lib/validation";
 import { cn } from "@/lib/utils";
-import { services, ServiceError, USE_MOCK_API } from "@/services";
+import { services, ServiceError, USE_MOCK_API, type LoginResult, type SchoolChoice, type SecondFactorChallenge } from "@/services";
 import { useAuthStore } from "@/store/auth-store";
 import type { Role } from "@/types";
 import { AuthAlert, AuthHeader } from "./auth-card";
+import { SchoolPickerStep, SecondFactorStep } from "./login-steps";
+
+/** Phase 3: sign-in steps after the password (school choice, platform second factor). */
+type Step = { kind: "school"; schools: SchoolChoice[]; remember: boolean } | { kind: "second-factor"; challenge: SecondFactorChallenge; remember: boolean };
 
 type Audience = "student" | "parent" | "teacher" | "staff" | "driver" | "platform";
 const AUDIENCES: { id: Audience; label: string; icon: typeof GraduationCap; hint: string }[] = [
@@ -63,6 +67,7 @@ export default function LoginPage() {
   const [staffRole, setStaffRole] = React.useState<Role>("school_admin");
   const [error, setError] = React.useState<{ message: string; actualRole?: Role; attemptsLeft?: number; disabled?: boolean } | null>(null);
   const [demoOpen, setDemoOpen] = React.useState(false);
+  const [step, setStep] = React.useState<Step | null>(null);
   const role: Role = audience === "staff" ? staffRole : AUDIENCE_ROLE[audience];
   const radios = React.useRef<(HTMLButtonElement | null)[]>([]);
   const chooseAudience = (a: Audience) => { setAudience(a); setError(null); };
@@ -88,12 +93,11 @@ export default function LoginPage() {
     const identifier = v.method === "email" ? v.email.trim() : `${v.phone.countryCode}${v.phone.number}`;
     try {
       const result = await services.auth.login({ identifier, password: v.password, role, remember: v.remember });
-      setSession(result, v.remember);
       setValue("password", "");
-      toast.success(`Welcome back, ${result.user.name.split(" ")[0]}!`, { description: `Signed in as ${ROLES[result.user.role].label}` });
-      const from = (location.state as { from?: string } | null)?.from;
-      const home = PORTAL_HOME[portalForRole(result.user.role)];
-      navigate(from && from.startsWith(home) ? from : home, { replace: true });
+      // Nothing is stored until every step is done: a pending result grants no access.
+      if (result.secondFactor) return setStep({ kind: "second-factor", challenge: result.secondFactor, remember: v.remember });
+      if (result.requiresSchoolSelection) return setStep({ kind: "school", schools: result.schools ?? [], remember: v.remember });
+      finish(result, v.remember);
     } catch (e) {
       setValue("password", "");
       if (e instanceof ServiceError) {
@@ -104,6 +108,19 @@ export default function LoginPage() {
     }
   });
 
+  function finish(result: LoginResult, remember: boolean) {
+    setSession(result, remember);
+    setStep(null);
+    toast.success(`Welcome back, ${result.user.name.split(" ")[0]}!`, { description: `Signed in as ${ROLES[result.user.role].label}${result.user.schoolName ? ` · ${result.user.schoolName}` : ""}` });
+    const from = (location.state as { from?: string } | null)?.from;
+    const home = PORTAL_HOME[portalForRole(result.user.role)];
+    navigate(from && from.startsWith(home) ? from : home, { replace: true });
+  }
+  const cancelStep = () => {
+    setStep(null);
+    void services.auth.logout().catch(() => undefined);
+  };
+
   const fillDemo = (acc: { role: Role; identifier: string; password: string }) => {
     setAudience(audienceFor(acc.role));
     if (ROLES[acc.role].portal === "admin") setStaffRole(acc.role);
@@ -113,6 +130,13 @@ export default function LoginPage() {
     setError(null);
     toast.info(`Demo ${ROLES[acc.role].label} filled in`, { description: "Press Sign in to continue." });
   };
+
+  if (step?.kind === "school") {
+    return <SchoolPickerStep schools={step.schools} onPicked={(r) => finish(r, step.remember)} onCancel={cancelStep} />;
+  }
+  if (step?.kind === "second-factor") {
+    return <SecondFactorStep challenge={step.challenge} onDone={(r) => finish(r, step.remember)} onCancel={cancelStep} />;
+  }
 
   return (
     <>

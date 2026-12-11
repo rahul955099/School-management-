@@ -18,7 +18,8 @@ import prettier from "eslint-config-prettier";
 
 export default tseslint.config(
   {
-    ignores: ["dist/**", "coverage/**", "node_modules/**", "tools/lint/node_modules/**", "playwright-report/**", "test-results/**"],
+    // Phase 3: build output and generated clients anywhere in the workspace (apps/api/dist, src/generated).
+    ignores: ["dist/**", "coverage/**", "node_modules/**", "tools/lint/node_modules/**", "playwright-report/**", "test-results/**", "**/dist/**", "**/generated/**", "**/node_modules/**", "**/coverage/**"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -71,7 +72,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["tests/**/*.ts", "e2e/**/*.ts", "src/**/*.test.{ts,tsx}", "*.config.{ts,js}", "tools/**/*.js"],
+    files: ["tests/**/*.ts", "e2e/**/*.ts", "src/**/*.test.{ts,tsx}", "*.config.{ts,js}", "tools/**/*.js", "apps/*/scripts/**/*.{js,mjs}", "infra/scripts/**/*.{js,mjs}"],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   prettier,

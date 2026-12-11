@@ -27,6 +27,8 @@ export const ROLE_IDS = [
   "bus_driver",
 ] as const;
 
+export type RoleId = (typeof ROLE_IDS)[number];
+
 export const roleSchema = z.enum(ROLE_IDS);
 
 export const loginRequestSchema = z.object({

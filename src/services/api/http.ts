@@ -15,7 +15,7 @@ function csrfToken() {
   return document.cookie.split("; ").find((c) => c.startsWith("XSRF-TOKEN="))?.split("=")[1];
 }
 
-const STATUS_CODES: Record<number, ServiceErrorCode> = { 400: "VALIDATION", 401: "SESSION_EXPIRED", 403: "FORBIDDEN", 404: "NOT_FOUND", 409: "CONFLICT", 422: "VALIDATION", 423: "ACCOUNT_LOCKED" };
+const STATUS_CODES: Record<number, ServiceErrorCode> = { 400: "VALIDATION", 401: "SESSION_EXPIRED", 403: "FORBIDDEN", 404: "NOT_FOUND", 409: "CONFLICT", 422: "VALIDATION", 423: "ACCOUNT_LOCKED", 429: "RATE_LIMITED" };
 
 export async function http<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
@@ -31,10 +31,11 @@ export async function http<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE
     throw new ServiceError("NETWORK", "Unable to reach the server. Check your connection.");
   }
   if (!res.ok) {
-    let payload: { code?: ServiceErrorCode; message?: string } = {};
+    let payload: { code?: ServiceErrorCode; message?: string; details?: Record<string, unknown> } = {};
     try { payload = await res.json(); } catch { /* non-JSON error body */ }
     if (res.status === 401) window.dispatchEvent(new CustomEvent("acharya:session-expired"));
-    throw new ServiceError(payload.code ?? STATUS_CODES[res.status] ?? "UNKNOWN", payload.message ?? `Request failed (${res.status})`);
+    // details carries e.g. attemptsLeft, actualRole, lockedUntil, retryAfterSecs and field errors.
+    throw new ServiceError(payload.code ?? STATUS_CODES[res.status] ?? "UNKNOWN", payload.message ?? `Request failed (${res.status})`, payload.details);
   }
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }

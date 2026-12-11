@@ -24,6 +24,8 @@ interface MockAccount {
   locked?: boolean;
   /** Deactivated by an administrator (demo of the account-status message). */
   disabled?: boolean;
+  /** Phase 3: member of several schools; sign-in asks which one (school picker demo). */
+  schools?: { id: string; name: string }[];
 }
 
 const mk = (role: Role, id: string, name: string, email: string, phone: string, extra: Partial<SessionUser> = {}): MockAccount => ({
@@ -55,7 +57,19 @@ const ACCOUNTS: MockAccount[] = [
   { ...mk("receptionist", "usr_disabled", "Deactivated Demo User", "inactive@aiacharya.edu.in", "9000000098"), disabled: true },
   // Pre-locked account to demonstrate the locked state.
   { ...mk("teacher", "usr_locked", "Locked Demo Teacher", "locked@aiacharya.edu.in", "9000000099", { profileId: DEMO_IDS.teacher }), locked: true },
+  // Phase 3 school-picker demo: one teacher in two schools (sign in as Teacher with Demo@1234).
+  // Not in the demo-account list. The second school shows the same mock data.
+  {
+    ...mk("teacher", "usr_multi_school", "Kavya Reddy", "multischool@aiacharya.edu.in", "9000000097", { profileId: DEMO_IDS.teacher }),
+    schools: [
+      { id: "sch_aais", name: SCHOOL_NAME },
+      { id: "sch_gvps", name: "Green Valley Public School" },
+    ],
+  },
 ];
+
+/** Mock only: the signed-in account waiting for (or holding) a school choice. */
+let pickerAccount: MockAccount | null = null;
 
 const failedAttempts = new Map<string, number>();
 const otpRequests = new Map<string, { otp: string; expires: number }>();
@@ -96,6 +110,17 @@ export const mockAuthService: AuthService = {
       throw new ServiceError("ROLE_MISMATCH", "This account is not registered for the selected role.", { actualRole: acct.user.role });
     }
     failedAttempts.delete(acct.user.id);
+    if (acct.schools && acct.schools.length > 1) {
+      pickerAccount = acct;
+      return {
+        user: { ...structuredClone(acct.user), schoolId: "", schoolName: undefined },
+        sessionId: `mock_${crypto.randomUUID()}`,
+        expiresAt: (remember ? addDays(new Date(), 7) : addHours(new Date(), 8)).toISOString(),
+        requiresSchoolSelection: true,
+        schools: acct.schools.map((x) => ({ ...x })),
+      };
+    }
+    pickerAccount = null;
     return {
       user: structuredClone(acct.user),
       sessionId: `mock_${crypto.randomUUID()}`,
@@ -104,6 +129,24 @@ export const mockAuthService: AuthService = {
   },
   async logout() {
     await delay(200, 400);
+    pickerAccount = null;
+  },
+  async selectSchool(schoolId) {
+    await delay(300, 500);
+    const school = pickerAccount?.schools?.find((x) => x.id === schoolId);
+    if (!pickerAccount || !school) throw new ServiceError("NOT_FOUND", "School not found.");
+    return {
+      user: { ...structuredClone(pickerAccount.user), schoolId: school.id, schoolName: school.name },
+      sessionId: `mock_${crypto.randomUUID()}`,
+      expiresAt: addHours(new Date(), 8).toISOString(),
+    };
+  },
+  // The mock platform account signs in without a second factor (development only).
+  async verifySecondFactor() {
+    throw new ServiceError("UNKNOWN", "Two-factor sign-in is only used with the real API.");
+  },
+  async completeTotpEnrollment() {
+    throw new ServiceError("UNKNOWN", "Two-factor sign-in is only used with the real API.");
   },
   async requestPasswordReset(identifier) {
     await delay(600, 900);
@@ -134,6 +177,6 @@ export const mockAuthService: AuthService = {
     if (currentPassword !== DEMO_PASSWORD) throw new ServiceError("VALIDATION", "Your current password is incorrect.");
   },
   getDemoAccounts(): DemoAccount[] {
-    return ACCOUNTS.filter((a) => !a.locked || a.user.id === "usr_locked").map((a) => ({ role: a.user.role, name: a.user.name, identifier: a.user.email, password: DEMO_PASSWORD }));
+    return ACCOUNTS.filter((a) => (!a.locked || a.user.id === "usr_locked") && !a.schools).map((a) => ({ role: a.user.role, name: a.user.name, identifier: a.user.email, password: DEMO_PASSWORD }));
   },
 };

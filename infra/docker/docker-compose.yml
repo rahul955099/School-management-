@@ -1,0 +1,51 @@
+# Local development and test infrastructure for apps/api. Not a production deployment.
+#   cp infra/docker/.env.example infra/docker/.env   (then fill in local-only passwords)
+#   docker compose -f infra/docker/docker-compose.yml up -d
+# Ports bind to 127.0.0.1 only. Passwords come from infra/docker/.env (git-ignored).
+name: acharya
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set POSTGRES_SUPERUSER_PASSWORD in infra/docker/.env}
+      # Login roles created by postgres/init/01-roles.sh (see docs/architecture/PHASE-3-ARCHITECTURE.md §6.2).
+      ACHARYA_MIGRATOR_PASSWORD: ${ACHARYA_MIGRATOR_PASSWORD:?set ACHARYA_MIGRATOR_PASSWORD}
+      ACHARYA_APP_PASSWORD: ${ACHARYA_APP_PASSWORD:?set ACHARYA_APP_PASSWORD}
+      ACHARYA_PLATFORM_PASSWORD: ${ACHARYA_PLATFORM_PASSWORD:?set ACHARYA_PLATFORM_PASSWORD}
+      ACHARYA_BACKUP_PASSWORD: ${ACHARYA_BACKUP_PASSWORD:?set ACHARYA_BACKUP_PASSWORD}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+      - backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d acharya"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["sh", "-c", 'exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes']
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6391}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", 'redis-cli -a "$$REDIS_PASSWORD" --no-auth-warning ping | grep PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
+  redisdata:
+  backups:

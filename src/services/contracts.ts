@@ -23,7 +23,9 @@ export type ServiceErrorCode =
   | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ROLE_MISMATCH" | "INVALID_OTP" | "OTP_EXPIRED" | "SESSION_EXPIRED"
   | "FORBIDDEN" | "NOT_FOUND" | "VALIDATION" | "CONFLICT" | "NETWORK" | "UNKNOWN"
   // Phase 2 (additive): the account exists but has been deactivated by an administrator.
-  | "ACCOUNT_DISABLED";
+  | "ACCOUNT_DISABLED"
+  // Phase 3 (additive): too many attempts in a short time (HTTP 429); details.retryAfterSecs when known.
+  | "RATE_LIMITED";
 
 export class ServiceError extends Error {
   constructor(public code: ServiceErrorCode, message: string, public details?: Record<string, unknown>) {
@@ -63,7 +65,28 @@ export interface LoginResult {
   sessionId: string;
   expiresAt: string;
   mustChangePassword?: boolean;
+  /**
+   * Phase 3: the account can use more than one school with this role. Nothing is granted until
+   * one is chosen with `auth.selectSchool`; the server re-validates the membership every time.
+   */
+  requiresSchoolSelection?: boolean;
+  schools?: SchoolChoice[];
+  /**
+   * Phase 3: Platform team sign-in is not complete until a second factor is given. While this is
+   * set, `user` is only a placeholder: do not store the session; call `verifySecondFactor` or
+   * `completeTotpEnrollment` (first sign-in) and use their result instead.
+   */
+  secondFactor?: SecondFactorChallenge;
 }
+export interface SchoolChoice {
+  id: string;
+  name: string;
+  current?: boolean;
+}
+export type SecondFactorChallenge =
+  | { step: "totp" }
+  /** First sign-in: show the otpauth URL / secret once so an authenticator app can be set up. */
+  | { step: "enroll"; otpauthUrl: string; secret: string };
 export interface DemoAccount {
   role: Role;
   name: string;
@@ -77,6 +100,12 @@ export interface AuthService {
   verifyOtp(identifier: string, otp: string): Promise<{ resetToken: string }>;
   resetPassword(resetToken: string, newPassword: string): Promise<void>;
   changePassword(currentPassword: string, newPassword: string): Promise<void>;
+  /** Phase 3: choose or switch school. Only a choice: the server re-validates membership and rotates the session. */
+  selectSchool(schoolId: string): Promise<LoginResult>;
+  /** Phase 3: platform second factor (authenticator code or one recovery code). */
+  verifySecondFactor(input: { code: string } | { recoveryCode: string }): Promise<LoginResult & { recoveryCodesRemaining?: number }>;
+  /** Phase 3: first platform sign-in. Returns 10 one-time recovery codes, shown once. */
+  completeTotpEnrollment(code: string): Promise<LoginResult & { recoveryCodes: string[] }>;
   /** Development-only demo accounts. The API implementation returns []. */
   getDemoAccounts(): DemoAccount[];
 }

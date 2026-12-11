@@ -1,0 +1,26 @@
+{
+  // apps/api uses its own TypeScript 6 (NestJS needs experimentalDecorators + emitDecoratorMetadata).
+  // The web app keeps TypeScript 7. See docs/architecture/PHASE-3-ARCHITECTURE.md §1.2.
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    // Type checking only (noEmit). Builds use scripts/build.mjs (SWC → CommonJS with decorator metadata).
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "useDefineForClassFields": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "paths": { "@acharya/shared": ["../../src/shared/index.ts"] }
+  },
+  "include": ["src", "test"],
+  "exclude": ["dist", "node_modules"]
+}

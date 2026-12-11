@@ -3,6 +3,7 @@ import type { Role } from "@/types";
 import { ROLES } from "@/constants/roles";
 import * as legacy from "@/lib/validation";
 import { COUNTRY_CODES as legacyCountryCodes } from "@/constants";
+import { PERMISSION_GROUPS, ROLE_PERMISSIONS } from "@/constants/permissions";
 import {
   COUNTRY_CODES,
   MAX_PAGE_SIZE,
@@ -22,6 +23,9 @@ import {
   roleSchema,
   toSearchParams,
   validateFileMeta,
+  PERMISSION_CATALOGUE,
+  DEFAULT_ROLE_PERMISSIONS,
+  ROLE_TEMPLATE_INFO,
 } from "@/shared";
 import { z } from "zod";
 
@@ -136,5 +140,29 @@ describe("pagination contract", () => {
     const schema = pageResponseSchema(z.object({ id: z.string() }));
     expect(schema.safeParse({ items: [{ id: "a" }], total: 1, page: 1, pageSize: 25 }).success).toBe(true);
     expect(schema.safeParse({ items: [{ id: 1 }], total: 1, page: 1, pageSize: 25 }).success).toBe(false);
+  });
+});
+
+describe("shared permission catalogue (seeds the API)", () => {
+  it("matches the web app's role permissions, permission labels and role names exactly", () => {
+    for (const role of ROLE_IDS) {
+      expect([...DEFAULT_ROLE_PERMISSIONS[role]].sort(), role).toEqual([...ROLE_PERMISSIONS[role]].sort());
+    }
+    const appLabels = PERMISSION_GROUPS.flatMap((g) => g.items.map((i) => `${i.key}|${g.group}|${i.label}`));
+    const sharedLabels = PERMISSION_CATALOGUE.filter((p) => p.scope === "school").map((p) => `${p.key}|${p.group}|${p.label}`);
+    expect(sharedLabels.sort()).toEqual(appLabels.sort());
+    for (const [role, info] of Object.entries(ROLE_TEMPLATE_INFO)) {
+      expect(info.name, role).toBe(ROLES[role as Role].label);
+      expect(info.description, role).toBe(ROLES[role as Role].description);
+    }
+  });
+
+  it("never gives a school role a platform permission, or the platform role a school permission", () => {
+    const scope = new Map<string, string>(PERMISSION_CATALOGUE.map((p) => [p.key, p.scope]));
+    for (const role of ROLE_IDS) {
+      const scopes = new Set(DEFAULT_ROLE_PERMISSIONS[role].map((k) => scope.get(k)));
+      if (role === "platform_super_admin") expect([...scopes]).toEqual(["platform"]);
+      else expect(scopes.has("platform"), role).toBe(false);
+    }
   });
 });

@@ -1,0 +1,585 @@
+// AI Acharya — Phase 3 foundation schema (platform, identity, RBAC, subscriptions, onboarding, audit).
+//
+// Security rules that Prisma cannot express (row-level security, grants, SECURITY DEFINER
+// functions, audit immutability, partial indexes) live in the hand-written migration
+// prisma/migrations/*_security/migration.sql. See docs/architecture/PHASE-3-ARCHITECTURE.md.
+//
+// Tenant rule: every school-owned table has `school_id`, `@@unique([schoolId, id])`, and
+// references other school-owned rows through composite (school_id, id) foreign keys, so a
+// row can never point at another school's row.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+  runtime      = "nodejs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ------------------------------------------------------------------------- enums
+
+enum SchoolStatus {
+  active
+  inactive
+  trial
+
+  @@map("school_status")
+}
+
+enum SchoolBoard {
+  cbse
+  icse
+  state_board
+  ib
+  cambridge
+
+  @@map("school_board")
+}
+
+enum BillingCycle {
+  annual
+  monthly
+
+  @@map("billing_cycle")
+}
+
+enum SubscriptionStatus {
+  trialing
+  active
+  grace
+  expired
+  cancelled
+
+  @@map("subscription_status")
+}
+
+enum RegistrationStatus {
+  pending_review
+  needs_information
+  approved
+  rejected
+
+  @@map("registration_status")
+}
+
+enum ProvisioningState {
+  not_started
+  in_progress
+  completed
+  failed
+
+  @@map("provisioning_state")
+}
+
+enum UserStatus {
+  active
+  disabled
+
+  @@map("user_status")
+}
+
+enum MembershipStatus {
+  invited
+  active
+  suspended
+
+  @@map("membership_status")
+}
+
+enum ProfileType {
+  student
+  guardian
+  staff
+
+  @@map("profile_type")
+}
+
+enum PermissionScope {
+  school
+  driver
+  platform
+
+  @@map("permission_scope")
+}
+
+enum PlatformRole {
+  super_admin
+  support
+  billing
+  onboarding
+
+  @@map("platform_role")
+}
+
+enum PlatformStaffStatus {
+  invited
+  active
+  disabled
+
+  @@map("platform_staff_status")
+}
+
+enum TicketCategory {
+  billing
+  technical
+  onboarding
+  data_request
+  feature_request
+
+  @@map("ticket_category")
+}
+
+enum TicketPriority {
+  low
+  medium
+  high
+  urgent
+
+  @@map("ticket_priority")
+}
+
+enum TicketStatus {
+  open
+  in_progress
+  waiting_on_school
+  resolved
+
+  @@map("ticket_status")
+}
+
+enum AuditRealm {
+  platform
+  school
+  auth
+
+  @@map("audit_realm")
+}
+
+enum AuditOutcome {
+  success
+  denied
+  failed
+
+  @@map("audit_outcome")
+}
+
+// ------------------------------------------------------------- platform registry
+
+model School {
+  id            String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  code          String       @unique
+  name          String
+  board         SchoolBoard
+  city          String
+  state         String
+  status        SchoolStatus @default(trial)
+  statusReason  String?      @map("status_reason")
+  dataRegion    String       @default("ap-south-1") @map("data_region")
+  contactName   String       @map("contact_name")
+  contactEmail  String       @map("contact_email") @db.Citext
+  contactPhone  String       @map("contact_phone")
+  academicYear  String       @default("2026-27") @map("academic_year")
+  modules       String[]     @default([])
+  languages     String[]     @default(["English"])
+  smsEnabled    Boolean      @default(false) @map("sms_enabled")
+  aiEnabled     Boolean      @default(true) @map("ai_enabled")
+  lastActiveAt  DateTime?    @map("last_active_at") @db.Timestamptz(6)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  subscriptions SchoolSubscription[]
+  registration  SchoolRegistration?
+  settings      SchoolSetting?
+  memberships   SchoolMembership[]
+  roles         Role[]
+  campuses      Campus[]
+  academicYears AcademicYear[]
+  invitations   Invitation[]
+  tickets       SupportTicket[]
+
+  @@map("schools")
+}
+
+model Plan {
+  id            String        @id
+  name          String
+  tagline       String
+  billingCycles BillingCycle[] @map("billing_cycles")
+  trialDays     Int?          @map("trial_days")
+  support       String
+  highlighted   Boolean       @default(false)
+  isActive      Boolean       @default(true) @map("is_active")
+  sortOrder     Int           @default(0) @map("sort_order")
+  versions      PlanVersion[]
+  registrations SchoolRegistration[]
+
+  @@map("plans")
+}
+
+model PlanVersion {
+  id                String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  planId            String               @map("plan_id")
+  /// Paise per school per year; null = quoted individually.
+  priceAnnualPaise  BigInt?              @map("price_annual_paise")
+  /// Paise per school per month; null = annual only / quoted.
+  priceMonthlyPaise BigInt?              @map("price_monthly_paise")
+  limits            Json
+  features          String[]
+  effectiveFrom     DateTime             @default(now()) @map("effective_from") @db.Timestamptz(6)
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  plan              Plan                 @relation(fields: [planId], references: [id])
+  subscriptions     SchoolSubscription[]
+
+  @@unique([planId, effectiveFrom])
+  @@map("plan_versions")
+}
+
+model SchoolSubscription {
+  id                 String             @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId           String             @map("school_id") @db.Uuid
+  planVersionId      String             @map("plan_version_id") @db.Uuid
+  status             SubscriptionStatus
+  billingCycle       BillingCycle       @map("billing_cycle")
+  currentPeriodStart DateTime           @map("current_period_start") @db.Date
+  currentPeriodEnd   DateTime           @map("current_period_end") @db.Date
+  amountPaise        BigInt             @default(0) @map("amount_paise")
+  autoRenew          Boolean            @default(false) @map("auto_renew")
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  school             School             @relation(fields: [schoolId], references: [id])
+  planVersion        PlanVersion        @relation(fields: [planVersionId], references: [id])
+
+  @@unique([schoolId, id])
+  @@index([schoolId])
+  @@map("school_subscriptions")
+}
+
+model SchoolRegistration {
+  id                String             @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  applicationNo     String             @unique @map("application_no")
+  schoolName        String             @map("school_name")
+  board             SchoolBoard
+  city              String
+  state             String
+  contactName       String             @map("contact_name")
+  contactRole       String             @map("contact_role")
+  contactEmail      String             @map("contact_email") @db.Citext
+  contactPhone      String             @map("contact_phone")
+  studentsEstimate  Int                @map("students_estimate")
+  requestedPlanId   String             @map("requested_plan_id")
+  status            RegistrationStatus @default(pending_review)
+  /// Names only in Phase 3. Uploads, scanning and verification come in a later phase.
+  documents         Json               @default("[]")
+  consentAt         DateTime           @map("consent_at") @db.Timestamptz(6)
+  statusTokenHash   Bytes              @map("status_token_hash")
+  idempotencyKey    String?            @unique @map("idempotency_key")
+  reviewNote        String?            @map("review_note")
+  reviewedById      String?            @map("reviewed_by_id") @db.Uuid
+  reviewedAt        DateTime?          @map("reviewed_at") @db.Timestamptz(6)
+  schoolId          String?            @unique @map("school_id") @db.Uuid
+  provisioningState ProvisioningState  @default(not_started) @map("provisioning_state")
+  provisioningError String?            @map("provisioning_error")
+  submittedAt       DateTime           @default(now()) @map("submitted_at") @db.Timestamptz(6)
+  requestedPlan     Plan               @relation(fields: [requestedPlanId], references: [id])
+  reviewedBy        PlatformStaff?     @relation(fields: [reviewedById], references: [id])
+  school            School?            @relation(fields: [schoolId], references: [id])
+
+  @@index([status, submittedAt])
+  @@map("school_registrations")
+}
+
+model PlatformStaff {
+  id                String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  email             String              @unique @db.Citext
+  fullName          String              @map("full_name")
+  role              PlatformRole
+  status            PlatformStaffStatus @default(invited)
+  passwordHash      String?             @map("password_hash")
+  passwordChangedAt DateTime?           @map("password_changed_at") @db.Timestamptz(6)
+  failedAttempts    Int                 @default(0) @map("failed_attempts")
+  lockedUntil       DateTime?           @map("locked_until") @db.Timestamptz(6)
+  /// AES-256-GCM encrypted TOTP secret (key from TOTP_ENCRYPTION_KEY, never stored in the database).
+  totpSecretEnc     Bytes?              @map("totp_secret_enc")
+  totpEnrolledAt    DateTime?           @map("totp_enrolled_at") @db.Timestamptz(6)
+  /// Last accepted TOTP time step: a code can never be used twice.
+  totpLastStep      BigInt?             @map("totp_last_step")
+  lastLoginAt       DateTime?           @map("last_login_at") @db.Timestamptz(6)
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdById       String?             @map("created_by_id") @db.Uuid
+  recoveryCodes     PlatformRecoveryCode[]
+  reviews           SchoolRegistration[]
+  tickets           SupportTicket[]
+
+  @@map("platform_staff")
+}
+
+model PlatformRecoveryCode {
+  id        String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  staffId   String        @map("staff_id") @db.Uuid
+  /// HMAC-SHA-256 of the code; the code itself is shown once and never stored.
+  codeHash  Bytes         @map("code_hash")
+  usedAt    DateTime?     @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  staff     PlatformStaff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@unique([staffId, codeHash])
+  @@map("platform_recovery_codes")
+}
+
+model SupportTicket {
+  id           String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  ticketNo     String         @unique @map("ticket_no")
+  schoolId     String         @map("school_id") @db.Uuid
+  subject      String
+  category     TicketCategory
+  priority     TicketPriority @default(medium)
+  status       TicketStatus   @default(open)
+  assigneeId   String?        @map("assignee_id") @db.Uuid
+  createdByMembershipId String? @map("created_by_membership_id") @db.Uuid
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  school       School         @relation(fields: [schoolId], references: [id])
+  assignee     PlatformStaff? @relation(fields: [assigneeId], references: [id])
+
+  @@unique([schoolId, id])
+  @@index([schoolId])
+  @@map("support_tickets")
+}
+
+model PlatformSetting {
+  id                    Int      @id @default(1)
+  platformName          String   @map("platform_name")
+  supportEmail          String   @map("support_email") @db.Citext
+  supportPhone          String   @map("support_phone")
+  defaultTrialDays      Int      @map("default_trial_days")
+  gracePeriodDays       Int      @map("grace_period_days")
+  renewalReminderDays   Int[]    @map("renewal_reminder_days")
+  allowSelfRegistration Boolean  @map("allow_self_registration")
+  requireManualApproval Boolean  @map("require_manual_approval")
+  maintenanceMode       Boolean  @map("maintenance_mode")
+  dataRegion            String   @map("data_region")
+  updatedAt             DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedById           String?  @map("updated_by_id") @db.Uuid
+
+  @@map("platform_settings")
+}
+
+// ------------------------------------------------------- school-realm identity
+
+/// Global identity of a school-realm person. Not tenant-scoped: one person can belong to several
+/// schools through memberships. Platform staff are a separate table and never appear here.
+model User {
+  id          String             @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  email       String?            @unique @db.Citext
+  phoneE164   String?            @unique @map("phone_e164")
+  fullName    String             @map("full_name")
+  status      UserStatus         @default(active)
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  credential  UserCredential?
+  memberships SchoolMembership[]
+
+  @@map("users")
+}
+
+model UserCredential {
+  userId             String    @id @map("user_id") @db.Uuid
+  passwordHash       String    @map("password_hash")
+  passwordChangedAt  DateTime  @default(now()) @map("password_changed_at") @db.Timestamptz(6)
+  mustChangePassword Boolean   @default(false) @map("must_change_password")
+  failedAttempts     Int       @default(0) @map("failed_attempts")
+  lockedUntil        DateTime? @map("locked_until") @db.Timestamptz(6)
+  /// Previous password hashes (newest first, at most 5) to block reuse.
+  passwordHistory    String[]  @default([]) @map("password_history")
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_credentials")
+}
+
+model Permission {
+  key         String           @id
+  scope       PermissionScope
+  groupName   String           @map("group_name")
+  description String
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+/// Global, read-only role templates. Copied into each school's `roles` at provisioning.
+model RoleTemplate {
+  key         String   @id
+  name        String
+  description String
+  permissions String[]
+  sortOrder   Int      @default(0) @map("sort_order")
+
+  @@map("role_templates")
+}
+
+// ----------------------------------------------------------- school-owned (RLS)
+
+model SchoolSetting {
+  schoolId          String   @id @map("school_id") @db.Uuid
+  address           String?
+  phone             String?
+  email             String?  @db.Citext
+  website           String?
+  timezone          String   @default("Asia/Kolkata")
+  twoFactorPolicy   String   @default("optional") @map("two_factor_policy")
+  onboarding        Json     @default("{}")
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  school            School   @relation(fields: [schoolId], references: [id])
+
+  @@map("school_settings")
+}
+
+model Campus {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId  String   @map("school_id") @db.Uuid
+  name      String
+  city      String
+  isPrimary Boolean  @default(false) @map("is_primary")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  school    School   @relation(fields: [schoolId], references: [id])
+
+  @@unique([schoolId, id])
+  @@unique([schoolId, name])
+  @@map("campuses")
+}
+
+model AcademicYear {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId  String   @map("school_id") @db.Uuid
+  name      String
+  startsOn  DateTime @map("starts_on") @db.Date
+  endsOn    DateTime @map("ends_on") @db.Date
+  isCurrent Boolean  @default(false) @map("is_current")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  school    School   @relation(fields: [schoolId], references: [id])
+
+  @@unique([schoolId, id])
+  @@unique([schoolId, name])
+  @@map("academic_years")
+}
+
+model SchoolMembership {
+  id          String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId    String           @map("school_id") @db.Uuid
+  userId      String           @map("user_id") @db.Uuid
+  status      MembershipStatus @default(invited)
+  profileType ProfileType?     @map("profile_type")
+  /// Link to the student / guardian / staff record (school domain tables, Phase 4+).
+  profileRef  String?          @map("profile_ref") @db.Uuid
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  school      School           @relation(fields: [schoolId], references: [id])
+  user        User             @relation(fields: [userId], references: [id])
+  roles       MembershipRole[]
+  invitations Invitation[]
+
+  @@unique([schoolId, userId])
+  @@unique([schoolId, id])
+  @@index([userId])
+  @@map("school_memberships")
+}
+
+model Role {
+  id          String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId    String           @map("school_id") @db.Uuid
+  key         String
+  name        String
+  description String           @default("")
+  isSystem    Boolean          @default(false) @map("is_system")
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  school      School           @relation(fields: [schoolId], references: [id])
+  permissions RolePermission[]
+  members     MembershipRole[]
+
+  @@unique([schoolId, id])
+  @@unique([schoolId, key])
+  @@map("roles")
+}
+
+model RolePermission {
+  schoolId      String     @map("school_id") @db.Uuid
+  roleId        String     @map("role_id") @db.Uuid
+  permissionKey String     @map("permission_key")
+  role          Role       @relation(fields: [schoolId, roleId], references: [schoolId, id], onDelete: Cascade)
+  permission    Permission @relation(fields: [permissionKey], references: [key])
+
+  @@id([schoolId, roleId, permissionKey])
+  @@map("role_permissions")
+}
+
+model MembershipRole {
+  schoolId     String           @map("school_id") @db.Uuid
+  membershipId String           @map("membership_id") @db.Uuid
+  roleId       String           @map("role_id") @db.Uuid
+  membership   SchoolMembership @relation(fields: [schoolId, membershipId], references: [schoolId, id], onDelete: Cascade)
+  role         Role             @relation(fields: [schoolId, roleId], references: [schoolId, id])
+
+  @@id([schoolId, membershipId, roleId])
+  @@map("membership_roles")
+}
+
+model Invitation {
+  id           String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId     String           @map("school_id") @db.Uuid
+  membershipId String           @map("membership_id") @db.Uuid
+  /// SHA-256 of the 256-bit token. The token itself is only ever in the invitation message.
+  tokenHash    Bytes            @unique @map("token_hash")
+  expiresAt    DateTime         @map("expires_at") @db.Timestamptz(6)
+  acceptedAt   DateTime?        @map("accepted_at") @db.Timestamptz(6)
+  revokedAt    DateTime?        @map("revoked_at") @db.Timestamptz(6)
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  school       School           @relation(fields: [schoolId], references: [id])
+  membership   SchoolMembership @relation(fields: [schoolId, membershipId], references: [schoolId, id], onDelete: Cascade)
+
+  @@unique([schoolId, id])
+  @@map("invitations")
+}
+
+// ------------------------------------------------------------------------- audit
+
+/// Append-only. UPDATE, DELETE and TRUNCATE are rejected by triggers; runtime roles have
+/// INSERT/SELECT only. `prev_hash`/`hash`/`seq` are filled by a SECURITY DEFINER trigger.
+model AuditEvent {
+  id            String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  occurredAt    DateTime     @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  realm         AuditRealm
+  schoolId      String?      @map("school_id") @db.Uuid
+  actorType     String       @map("actor_type")
+  actorId       String?      @map("actor_id") @db.Uuid
+  actorLabel    String       @map("actor_label")
+  actorRole     String?      @map("actor_role")
+  action        String
+  targetType    String?      @map("target_type")
+  targetId      String?      @map("target_id")
+  outcome       AuditOutcome
+  reason        String?
+  changes       Json?
+  requestId     String?      @map("request_id")
+  ip            String?      @db.Inet
+  userAgentHash String?      @map("user_agent_hash")
+  chainKey      String       @default("") @map("chain_key")
+  seq           BigInt       @default(0)
+  prevHash      Bytes?       @map("prev_hash")
+  hash          Bytes?
+
+  @@unique([chainKey, seq])
+  @@index([schoolId, occurredAt])
+  @@index([realm, occurredAt])
+  @@map("audit_events")
+}
+
+model AuditChainHead {
+  chainKey String @id @map("chain_key")
+  seq      BigInt
+  lastHash Bytes  @map("last_hash")
+
+  @@map("audit_chain_heads")
+}

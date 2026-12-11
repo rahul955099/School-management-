@@ -117,13 +117,13 @@ ai-acharya/                          (repository root, current folder)
                  │ platform_staff, platform_sessions, plans, schools (registry),     │
                  │ subscriptions, registrations, support, platform settings/audit    │
   platform.      │ Login: POST /api/v1/platform/auth/login  (TOTP mandatory)         │
-  aiacharya.app  │ Cookie: __Host-acharya_psid   DB role: acharya_platform           │
+  aiacharya.com  │ Cookie: __Host-acharya_psid   DB role: acharya_platform           │
                  │ NO grants on school domain tables (students, fees, attendance …)  │
                  └───────────────────────────────────────────────────────────────────┘
                  ┌────────────────────────── SCHOOL REALM ───────────────────────────┐
                  │ users (global identity), school_memberships (user × school × role)│
   app.           │ all school data, every row carries school_id, RLS enforced        │
-  aiacharya.app  │ Login: POST /api/v1/auth/login                                    │
+  aiacharya.com  │ Login: POST /api/v1/auth/login                                    │
                  │ Cookie: __Host-acharya_sid    DB role: acharya_app                │
                  └───────────────────────────────────────────────────────────────────┘
 ```
@@ -578,11 +578,11 @@ Request
 
 | Role | Login | Used by | Privileges |
 |---|---|---|---|
-| `acharya_owner` | no | owns all objects | — (never used by the app) |
-| `acharya_migrator` | yes | CI/CD migration job only | member of `acharya_owner`; DDL |
+| `acharya_migrator` | yes | CI/CD migration job only | **owns all objects** (as built; replaces the separate `acharya_owner` design). FORCE RLS binds it too |
 | `acharya_app` | yes | API, school realm | SELECT/INSERT/UPDATE/DELETE on tenant tables (subject to RLS); INSERT/SELECT on `audit_events`; **no BYPASSRLS, not owner, not superuser** |
 | `acharya_platform` | yes | API, platform realm | registry tables (schools, plans, subscriptions, registrations, support, platform staff/sessions); EXECUTE on `stats.*` functions; **no privileges on school domain tables** |
-| `acharya_stats` | no | owns `stats.*` SECURITY DEFINER functions | BYPASSRLS; SELECT on the few columns needed for counts |
+| `acharya_public` | no | entered with `SET LOCAL ROLE` from the platform pool for anonymous registration | INSERT a pending application; SELECT status columns only |
+| `acharya_definer_auth`, `acharya_definer_stats`, `acharya_definer_audit` | no | own the `auth.*`, `stats.*`, `audit.*` SECURITY DEFINER functions (as built; replaces `acharya_stats`) | no BYPASSRLS: they read through narrow RLS policies and column grants written for them; no CREATE after migration |
 | `acharya_backup` | yes | backup tooling (managed service in production) | read-only, BYPASSRLS, network-restricted |
 
 Passwords for login roles come from the secret store or the Docker environment. They are never written in migrations or committed files.
@@ -881,7 +881,11 @@ Rules: the six tagline edits move with their files and are not altered. No front
 5. Platform + onboarding + audit → API e2e green; Swagger reviewed.
 6. Final report: files, endpoints, test results (including every isolation case), limitations.
 
-### 12.3 Decisions needed from you
+### 12.3 Decisions (approved 2026-12-10)
+
+Approved answers: 1 no automatic commits, the user reviews and approves commits; 2 separate TypeScript inside `apps/api` (6.0.3); 3 production domains `platform.aiacharya.com` and `app.aiacharya.com`; 4 school-admin 2FA optional initially (not built in Phase 3, `school_settings.two_factor_policy` reserved); 5 Platform Super Admin 2FA mandatory (built); 6 multi-school picker in Phase 3 (built); 7 no real SMS, email, payment or CAPTCHA (development adapter only); 8 hosting and region decided at deployment.
+
+The original recommendations follow for reference.
 
 | # | Decision | Recommendation |
 |---|---|---|
@@ -892,3 +896,54 @@ Rules: the six tagline edits move with their files and are not altered. No front
 | 5 | Multi-school users: school picker after login (small additive frontend change, later) | Yes |
 | 6 | Real providers (SMS, email, CAPTCHA, breached-password API) | None in Phase 3; development adapters only |
 | 7 | Hosting provider and region | Decide before deployment; design assumes a managed PostgreSQL in India |
+
+---
+
+## 13. As built (Phase 3 implementation record)
+
+This section records what was actually implemented and where it differs from sections 1–12. Where they disagree, this section is correct.
+
+### 13.1 Deviations from the design
+
+| Topic | Design | As built | Why |
+|---|---|---|---|
+| Object owner | separate `acharya_owner` role | `acharya_migrator` owns all objects; FORCE RLS applies to it | One fewer role; the migrator is never used at runtime |
+| Definer functions | one `acharya_stats` role with BYPASSRLS | three NOLOGIN roles (`acharya_definer_auth`, `_stats`, `_audit`) with **no** BYPASSRLS, each limited by RLS policies and column grants written for it | A bug in a definer function cannot read beyond what its own policies allow |
+| `users` visibility | a view | RLS on `users`: the session user, or members of the current school; only the user may update their own row | Same effect without a view |
+| Session permissions | union of the membership's roles | **only the permissions of the role signed in with** (`role_permissions` map from `auth.memberships_for_user`) | Least privilege; the API matches what the UI shows |
+| Invitation accept route | `POST /auth/invitations/:token/accept` | `POST /auth/invitations/accept` with the token in the body | Tokens never appear in URLs or access logs |
+| Monorepo move | step 1 of the work | **not done yet**: the `src` folder is held open by the running Vite dev server; `apps/api` is self-contained and reads the shared package from `src/shared` | See the completion report |
+| Outbox, table partitioning | listed | deferred (no consumer exists yet in Phase 3) | |
+
+### 13.2 Security controls and their tests
+
+| Requirement | Control | Test |
+|---|---|---|
+| Separate host-only cookies per portal | `__Host-acharya_sid` (school), `__Host-acharya_psid` (platform): Secure, HttpOnly, Path=/, no Domain | `test/http/session-security.test.ts` (cookie attributes, realm separation) |
+| Never trust frontend school ids | No route takes a school id except the picker, which only names a choice; strict bodies and queries refuse extra fields | `test/http/cross-tenant.test.ts` |
+| Revalidate membership on selection | `selectSchool` re-reads memberships from the database; the guard re-checks when `permver:school:{id}` moves | `session-security.test.ts` (school picker block) |
+| SECURITY DEFINER hardening | fixed `search_path = pg_catalog, pg_temp`; owned by NOLOGIN definer roles; PUBLIC EXECUTE revoked; explicit grants per realm | `test/db/catalogue.test.ts` (exact EXECUTE matrix) |
+| Platform statistics have no people | `stats.school_counts()` returns counts per school only | `test/db/privileges.test.ts`, `test/http/platform.test.ts` |
+| Cross-tenant isolation for every school-owned table | RLS ENABLE + FORCE, composite foreign keys | `test/db/isolation.test.ts` discovers every table with `school_id` from the catalogue; the fixture must give each table rows in both schools |
+| Audit log protection | append-only triggers (also against the owner and superuser), no UPDATE/DELETE grants, hash chain, separate audit-only backup | `test/db/audit.test.ts`, `test/db/backup.test.ts` |
+| Session fixation and CSRF | unknown ids ignored and never adopted; new id on sign-in, school selection, second factor; CSRF token = HMAC of the session, rotates with it; per-portal Origin allow-list | `session-security.test.ts` |
+| Backup restoration verification | `infra/scripts/backup-verify.sh` | `test/db/backup.test.ts` |
+
+Defects found by these tests and fixed during implementation: definer functions still had PUBLIC EXECUTE (grants were issued after the ownership transfer and silently did nothing); `audit.verify_chains()` could not run; the OTP attempt limit could be bypassed with parallel requests (now an atomic counter, and the code is single-use); a reused `Idempotency-Key` returned another applicant's application (the key is now bound to the request body).
+
+### 13.3 Runbook: platform TOTP recovery
+
+1. **Lost device, recovery codes available.** Sign in with the password, choose "Use a recovery code", enter one code. Each code works once. Then regenerate codes (`POST /platform/auth/recovery-codes/regenerate` with a current authenticator code) or ask for a reset to move to a new device.
+2. **Lost device and codes.** Another Platform Super Admin verifies the person's identity out of band (video call or known phone number; never by email alone), then calls `POST /platform/users/:id/reset-2fa` with a written reason (minimum 10 characters). No one can reset their own second factor. The reset deletes the secret and all recovery codes, ends every session of that person and is written to the audit chain (`platform.staff.totp_reset`). At the next sign-in the person must enrol a new authenticator.
+3. **Only one super admin exists and has lost everything.** There is no API path, by design. An operator with database access to production disables the account, creates a new invited super admin with `npm run platform:create-admin`, and records the incident. Keep at least two super admins enrolled.
+4. Review `platform.staff.totp_reset` events in the audit log weekly.
+
+### 13.4 Runbook: backups, independent audit copies and restore drills
+
+- Full logical backup with the read-only `acharya_backup` role (BYPASSRLS so RLS cannot silently drop rows from the dump), plus a separate dump of `audit_events` and `audit_chain_heads` with its own checksum. In production the audit dump goes to a different storage account with write-once retention, so losing or tampering with the main backups does not lose the audit trail.
+- `infra/scripts/backup-verify.sh` restores the full dump into a scratch database and checks: row counts of every table, RLS enabled and forced with the same policies, SECURITY DEFINER functions still restricted, and every audit hash chain valid. Run it after every backup job change and at least monthly against production backups (in an isolated restore environment).
+- Managed-service point-in-time recovery is the primary production restore path; the logical dumps are the independent copy.
+
+### 13.5 Not built in Phase 3
+
+School-admin 2FA (optional by decision; `school_settings.two_factor_policy` reserved), break-glass support access (6.6), real SMS/email/CAPTCHA/payment providers, outbox and partitioning, school domain tables (Phase 4), and the monorepo move of the frontend (pending, see 13.1).

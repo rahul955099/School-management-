@@ -3,16 +3,51 @@
  * Endpoints follow REST conventions; adjust paths to the final backend API specification.
  * Pagination/filtering for large collections should move server-side when these are wired up.
  */
-import { ServiceError, type Services } from "../contracts";
+import { ServiceError, type LoginResult, type SecondFactorChallenge, type Services } from "../contracts";
 import { del, get, httpCollection, patch, post, put, qs, streamText } from "./http";
 import type { Portal } from "@/types";
+
+/** The role of the stored session (non-secret profile data), to pick the realm for logout. */
+function storedRole(): string | undefined {
+  try {
+    const raw = localStorage.getItem("acharya-session") ?? sessionStorage.getItem("acharya-session");
+    return raw ? (JSON.parse(raw) as { user?: { role?: string } }).user?.role : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Password accepted, second factor still required: no session may be stored yet. */
+/** A platform sign-in is waiting for its second factor (nothing is stored yet). */
+let pendingPlatform = false;
+
+function pendingPlatformLogin(email: string, secondFactor: SecondFactorChallenge): LoginResult {
+  pendingPlatform = true;
+  return {
+    user: { id: "", name: "", email, phone: "", role: "platform_super_admin", schoolId: "platform" },
+    sessionId: "",
+    expiresAt: new Date(0).toISOString(),
+    secondFactor,
+  };
+}
 
 const PROMPTS: Record<Portal, string[]> = { student: [], parent: [], teacher: [], admin: [], platform: [], driver: [] };
 
 export const apiServices: Services = {
   auth: {
-    login: (input) => post("/auth/login", input),
-    logout: () => post("/auth/logout"),
+    // Platform team and schools are separate realms with separate cookies and endpoints.
+    login: (input) =>
+      input.role === "platform_super_admin"
+        ? post<SecondFactorChallenge>("/platform/auth/login", { email: input.identifier, password: input.password }).then((secondFactor) => pendingPlatformLogin(input.identifier, secondFactor))
+        : ((pendingPlatform = false), post<LoginResult>("/auth/login", input)),
+    logout: () => {
+      const platform = pendingPlatform || storedRole() === "platform_super_admin";
+      pendingPlatform = false;
+      return post(platform ? "/platform/auth/logout" : "/auth/logout");
+    },
+    selectSchool: (schoolId) => post("/auth/session/school", { schoolId }),
+    verifySecondFactor: (input) => post("/platform/auth/totp", input),
+    completeTotpEnrollment: (code) => post("/platform/auth/totp/enroll", { code }),
     requestPasswordReset: (identifier) => post("/auth/password/forgot", { identifier }),
     verifyOtp: (identifier, otp) => post("/auth/password/verify-otp", { identifier, otp }),
     resetPassword: (resetToken, newPassword) => post("/auth/password/reset", { resetToken, newPassword }),

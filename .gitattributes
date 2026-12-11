@@ -1,0 +1,5 @@
+# Keep line endings stable across Windows/macOS/Linux checkouts.
+# Prisma checksums migration.sql byte-for-byte: a CRLF checkout would make
+# applied migrations look modified. Shell scripts run inside Linux containers.
+*.sql text eol=lf
+*.sh  text eol=lf
