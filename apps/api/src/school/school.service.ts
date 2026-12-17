@@ -145,7 +145,7 @@ export class SchoolService {
       kind: "invitation",
       channel: input.email ? "email" : "sms",
       to: (input.email ?? input.phone)!,
-      subject: `You have been invited to ${s.data.schoolName} on AI Acharya`,
+      subject: `You have been invited to ${s.data.schoolName} on School Management System`,
       body: `Accept within 72 hours: ${this.env.PUBLIC_APP_URL}/accept-invitation#token=${token}`,
     });
     return { id: membership.id, status: membership.status };

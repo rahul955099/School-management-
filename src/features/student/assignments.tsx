@@ -48,7 +48,7 @@ export function AttachmentPreview({ file, onClose }: { file: Attachment | null; 
                 <iframe src={file.url} title={file.name} className="h-[60vh] w-full rounded-lg border" />
               ) : (
                 <div className="mx-auto aspect-[1/1.3] max-w-md rounded-lg border bg-white p-8 text-slate-800 shadow-inner">
-                  <p className="text-xs font-bold text-indigo-600">AI ACHARYA INTERNATIONAL SCHOOL</p>
+                  <p className="text-xs font-bold text-indigo-600">SPRINGDALE PUBLIC SCHOOL</p>
                   <p className="mt-4 text-lg font-bold">{file.name.replace(/_/g, " ").replace(/\.\w+$/, "")}</p>
                   <div className="mt-6 space-y-2">{Array.from({ length: 12 }).map((_, i) => <div key={i} className="h-2 rounded bg-slate-200" style={{ width: `${60 + ((i * 17) % 40)}%` }} />)}</div>
                   <p className="mt-8 text-[10px] text-slate-400">Sample document preview (development data)</p>
@@ -57,7 +57,7 @@ export function AttachmentPreview({ file, onClose }: { file: Attachment | null; 
             </DialogBody>
             <DialogFooter>
               <Button variant="outline" onClick={onClose}>Close</Button>
-              <Button onClick={() => { if (file.url) { const a = document.createElement("a"); a.href = file.url; a.download = file.name; a.click(); } else downloadTextFile(file.name.replace(/\.\w+$/, ".txt"), `${file.name}\n\nSample attachment from AI Acharya (development data).`); toast.success("Download started"); }}><Download /> Download</Button>
+              <Button onClick={() => { if (file.url) { const a = document.createElement("a"); a.href = file.url; a.download = file.name; a.click(); } else downloadTextFile(file.name.replace(/\.\w+$/, ".txt"), `${file.name}\n\nSample attachment from School Management System (development data).`); toast.success("Download started"); }}><Download /> Download</Button>
             </DialogFooter>
           </>
         )}

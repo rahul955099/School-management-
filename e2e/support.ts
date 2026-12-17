@@ -6,20 +6,20 @@ import { expect, type Page } from "@playwright/test";
  */
 export const DEMO_PASSWORD = "Demo@1234";
 export const DEMO_ACCOUNTS = {
-  student: "aarav.sharma@students.aiacharya.edu.in",
+  student: "aarav.sharma@students.springdale.example",
   parent: "rajesh.sharma@example.com",
-  teacher: "priya.venkatesh@aiacharya.edu.in",
-  super_admin: "superadmin@aiacharya.edu.in",
-  school_admin: "admin@aiacharya.edu.in",
-  principal: "principal@aiacharya.edu.in",
-  vice_principal: "vp@aiacharya.edu.in",
-  accountant: "accounts@aiacharya.edu.in",
-  hr_manager: "hr@aiacharya.edu.in",
-  librarian: "library@aiacharya.edu.in",
-  transport_manager: "transport@aiacharya.edu.in",
-  receptionist: "frontdesk@aiacharya.edu.in",
-  platform_super_admin: "platform@aiacharya.app",
-  bus_driver: "driver@aiacharya.edu.in",
+  teacher: "priya.venkatesh@springdale.example",
+  super_admin: "superadmin@springdale.example",
+  school_admin: "admin@springdale.example",
+  principal: "principal@springdale.example",
+  vice_principal: "vp@springdale.example",
+  accountant: "accounts@springdale.example",
+  hr_manager: "hr@springdale.example",
+  librarian: "library@springdale.example",
+  transport_manager: "transport@springdale.example",
+  receptionist: "frontdesk@springdale.example",
+  platform_super_admin: "platform@sms.example",
+  bus_driver: "driver@springdale.example",
 } as const;
 export type DemoRole = keyof typeof DEMO_ACCOUNTS;
 
@@ -39,8 +39,8 @@ const AUDIENCE: Partial<Record<DemoRole, RegExp>> = {
   student: /^Student/,
   parent: /^Parent/,
   teacher: /^Teacher/,
-  bus_driver: /^Bus driver/,
-  platform_super_admin: /^Platform team/,
+  bus_driver: /^Bus Driver/,
+  platform_super_admin: /^Platform Admin/,
 };
 export type Portal = "student" | "parent" | "teacher" | "admin" | "platform" | "driver";
 export const portalOf = (role: DemoRole): Portal =>
@@ -50,7 +50,7 @@ export const portalOf = (role: DemoRole): Portal =>
 export async function login(page: Page, role: DemoRole) {
   await page.goto("/login");
   const staff = STAFF_LABEL[role];
-  await page.getByRole("radio", { name: staff ? /School staff/ : AUDIENCE[role]! }).click();
+  await page.getByRole("radio", { name: staff ? /School Staff/ : AUDIENCE[role]! }).click();
   if (staff) await page.getByLabel("Staff role").selectOption({ label: staff });
   await page.getByLabel("Email address").fill(DEMO_ACCOUNTS[role]);
   await page.getByRole("textbox", { name: "Password", exact: true }).fill(DEMO_PASSWORD);

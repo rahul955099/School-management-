@@ -11,7 +11,7 @@ async function main() {
   }
   const url = process.env.PRISMA_MIGRATE_URL ?? process.env.DATABASE_MIGRATOR_URL;
   if (!url) throw new Error("DATABASE_MIGRATOR_URL is not set");
-  const db = createDb(url, "acharya-seed");
+  const db = createDb(url, "sms-seed");
   try {
     await seedReference(db);
     console.log("reference data seeded");

@@ -67,7 +67,7 @@ export function GlobalSearch({ open, onOpenChange }: { open: boolean; onOpenChan
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="lg" hideClose className="top-[12%] translate-y-0 p-0">
-        <DialogTitle className="sr-only">Search AI Acharya</DialogTitle>
+        <DialogTitle className="sr-only">Search School Management System</DialogTitle>
         <Command shouldFilter={false} label="Global search" className="flex max-h-[min(70dvh,600px)] flex-col">
           <div className="flex items-center gap-3 border-b px-4">
             <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />

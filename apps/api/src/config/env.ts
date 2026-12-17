@@ -8,9 +8,9 @@ const origins = z
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().min(1).max(65535).default(8080),
-  /** School portal origin(s). Production: https://app.aiacharya.com */
+  /** School portal origin(s). Production: https://app.sms.example */
   APP_ORIGINS: origins,
-  /** Platform console origin(s). Production: https://platform.aiacharya.com */
+  /** Platform console origin(s). Production: https://platform.sms.example */
   PLATFORM_ORIGINS: origins,
   /** Used to build links in invitation messages. */
   PUBLIC_APP_URL: z.url().default("http://localhost:5173"),

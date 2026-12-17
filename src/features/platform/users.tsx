@@ -22,7 +22,7 @@ export default function PlatformUsersPage() {
   ];
   return (
     <div className="space-y-5">
-      <PageHeader title="Platform users" description="The AI Acharya team who operate the platform. School staff accounts are managed inside each school." />
+      <PageHeader title="Platform users" description="The School Management System team who operate the platform. School staff accounts are managed inside each school." />
       <MockServiceNotice>Read-only in this build: inviting and removing platform users arrives with the real backend.</MockServiceNotice>
       {query.isError ? (
         <ErrorState error={query.error} onRetry={() => query.refetch()} />

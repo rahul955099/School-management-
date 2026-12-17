@@ -10,7 +10,7 @@ export const REDIS = Symbol("REDIS");
     {
       provide: REDIS,
       inject: [ENV],
-      useFactory: (env: Env) => new Redis(env.REDIS_URL, { maxRetriesPerRequest: 2, enableOfflineQueue: true, connectionName: "acharya-api" }),
+      useFactory: (env: Env) => new Redis(env.REDIS_URL, { maxRetriesPerRequest: 2, enableOfflineQueue: true, connectionName: "sms-api" }),
     },
   ],
   exports: [REDIS],

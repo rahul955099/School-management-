@@ -1,4 +1,4 @@
-# AI Acharya API (Phase 3)
+# School Management System API (Phase 3)
 
 NestJS 12 + Prisma 7 + PostgreSQL 18 + Redis 8. Authentication (school and platform realms), platform administration, school onboarding and the multi-tenant foundation. Design: [docs/architecture/PHASE-3-ARCHITECTURE.md](../../docs/architecture/PHASE-3-ARCHITECTURE.md) (section 13 records what was built).
 

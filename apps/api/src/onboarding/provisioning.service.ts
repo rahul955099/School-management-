@@ -147,7 +147,7 @@ export class ProvisioningService {
           kind: "invitation",
           channel: "email",
           to: r.contactEmail,
-          subject: `Your AI Acharya workspace for ${r.schoolName} is ready`,
+          subject: `Your School Management System workspace for ${r.schoolName} is ready`,
           body: `Accept your School Owner invitation within 72 hours: ${this.env.PUBLIC_APP_URL}/accept-invitation#token=${token}`,
         });
       }

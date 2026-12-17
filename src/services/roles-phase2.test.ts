@@ -26,18 +26,18 @@ describe("demo sign-in for every role (mock auth)", () => {
   }
 
   it("links the platform account to no school and the driver to bus drv_3", async () => {
-    const p = await services.auth.login({ identifier: "platform@aiacharya.app", password: "Demo@1234", role: "platform_super_admin", remember: false });
+    const p = await services.auth.login({ identifier: "platform@sms.example", password: "Demo@1234", role: "platform_super_admin", remember: false });
     expect(p.user.schoolId).toBe("platform");
-    const d = await services.auth.login({ identifier: "driver@aiacharya.edu.in", password: "Demo@1234", role: "bus_driver", remember: false });
+    const d = await services.auth.login({ identifier: "driver@springdale.example", password: "Demo@1234", role: "bus_driver", remember: false });
     expect(d.user.profileId).toBe("drv_3");
   });
 
   it("explains a deactivated account", async () => {
-    await expect(services.auth.login({ identifier: "inactive@aiacharya.edu.in", password: "Demo@1234", role: "receptionist", remember: false })).rejects.toMatchObject({ code: "ACCOUNT_DISABLED" });
+    await expect(services.auth.login({ identifier: "inactive@springdale.example", password: "Demo@1234", role: "receptionist", remember: false })).rejects.toMatchObject({ code: "ACCOUNT_DISABLED" });
   });
 
   it("does not let the School Owner sign in through the platform role", async () => {
-    await expect(services.auth.login({ identifier: "superadmin@aiacharya.edu.in", password: "Demo@1234", role: "platform_super_admin", remember: false })).rejects.toMatchObject({ code: "ROLE_MISMATCH" });
+    await expect(services.auth.login({ identifier: "superadmin@springdale.example", password: "Demo@1234", role: "platform_super_admin", remember: false })).rejects.toMatchObject({ code: "ROLE_MISMATCH" });
   });
 });
 

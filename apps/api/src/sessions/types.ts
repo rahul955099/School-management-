@@ -1,4 +1,4 @@
-import type { RoleId } from "@acharya/shared";
+import type { RoleId } from "@sms/shared";
 
 export type Realm = "school" | "platform";
 

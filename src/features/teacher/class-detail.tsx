@@ -117,7 +117,7 @@ export default function ClassDetail() {
                     </li>
                   ))}
                 </ul>
-                <p className="border-t px-4 py-3 text-xs text-muted-foreground">Flags are AI estimates from recent scores and attendance. Use your professional judgement — no action is taken automatically.</p>
+                <p className="border-t px-4 py-3 text-xs text-muted-foreground">Flags are estimates from recent scores and attendance. Use your professional judgement — no action is taken automatically.</p>
               </Card>
             )}
           </QueryBoundary>

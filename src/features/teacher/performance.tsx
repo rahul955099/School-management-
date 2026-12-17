@@ -43,7 +43,7 @@ export default function TeacherPerformance() {
                 <StatCard label="Overall average" value={`${a.overallAverage}%`} icon={TrendingUp} tone="indigo" delta={a.improvement} hint="vs last term" />
                 <StatCard label="Students taught" value={a.totalStudents} icon={Users} tone="cyan" />
                 <StatCard label="Top performer" value={a.topPerformers[0]?.name.split(" ")[0] ?? "—"} icon={Award} tone="emerald" hint={a.topPerformers[0] ? `${a.topPerformers[0].score}% · ${a.topPerformers[0].className}` : undefined} />
-                <StatCard label="Need support" value={weak.data?.length ?? "…"} icon={TriangleAlert} tone="amber" hint="AI-flagged, needs review" />
+                <StatCard label="Need support" value={weak.data?.length ?? "…"} icon={TriangleAlert} tone="amber" hint="Flagged, needs review" />
               </div>
               <div className="grid gap-6 xl:grid-cols-2">
                 <Card>

@@ -14,8 +14,8 @@ const T = (cls: string, subj: string) => teacherForClassSubject(cls, subj)!;
 
 // ---------------- School ----------------
 export const schoolProfile: SchoolProfile = {
-  name: SCHOOL_NAME, code: "AAIS-HYD-01", affiliation: "CBSE (Sample)", affiliationNo: "SAMPLE-0000000", established: 2009,
-  principal: "Dr. Meenakshi Raghavan", email: "info@aiacharya.edu.in", phone: "4023456789", website: "https://aiacharya.edu.in",
+  name: SCHOOL_NAME, code: "SPS-HYD-01", affiliation: "CBSE (Sample)", affiliationNo: "SAMPLE-0000000", established: 2009,
+  principal: "Dr. Meenakshi Raghavan", email: "info@springdale.example", phone: "4023456789", website: "https://springdale.example",
   address: "Plot 42, Knowledge City Road, Gachibowli", city: "Hyderabad", state: "Telangana", pincode: "500032", academicYear: "2026-27",
   timings: { start: "08:30", end: "15:30", saturday: "08:30 – 12:00" },
   branches: [
@@ -53,7 +53,7 @@ export const notificationsByPortal: Record<Portal, AppNotification[]> = {
     n("nt_s5", "Sports Day registrations open", "Register for up to three track events by Friday.", "Announcements", atTime(-2, "09:01"), true, "/student/notices"),
     n("nt_s6", "Attendance marked: Late", "You were marked late on Monday (arrived 8:46 AM).", "Attendance", atTime(-3, "09:00"), true),
     n("nt_s7", "Bus R3 running 10 minutes late", "Evening drop on route R3 is delayed because of traffic at Mehdipatnam.", "Transport", atTime(-4, "15:35"), true),
-    n("nt_s8", "AI study plan ready", "Your weekly revision plan for Mathematics and Science is ready.", "Academic", atTime(-5, "07:30"), true, "/student/ai-assistant"),
+    n("nt_s8", "Study plan ready", "Your weekly revision plan for Mathematics and Science is ready.", "Academic", atTime(-5, "07:30"), true, "/student/ai-assistant"),
   ],
   parent: [
     n("nt_p1", "Term 3 fee invoice issued", "Invoice for Aarav Sharma (Grade 8-A) is due in 12 days.", "Fees", atTime(-8, "09:30"), false, "/parent/fees", "high"),
@@ -66,7 +66,7 @@ export const notificationsByPortal: Record<Portal, AppNotification[]> = {
   ],
   teacher: [
     n("nt_t1", "14 new submissions to evaluate", "Grade 8-A · Problem set on Squares and Square Roots.", "Assignments", atTime(0, "08:30"), false, "/teacher/assignments"),
-    n("nt_t2", "AI alert: 6 students below 50% in 9-A", "The weak-student report suggests a remedial session on Linear Equations.", "Academic", atTime(-1, "07:10"), false, "/teacher/performance", "high"),
+    n("nt_t2", "Alert: 6 students below 50% in 9-A", "The weak-student report suggests a remedial session on Linear Equations.", "Academic", atTime(-1, "07:10"), false, "/teacher/performance", "high"),
     n("nt_t3", "Meeting request from Rajesh Sharma", "Parent of Aarav Sharma (8-A) requested a meeting on Saturday.", "Messages", atTime(-1, "17:55"), false, "/teacher/calendar"),
     n("nt_t4", "Attendance pending for 10-A, Period 3", "You have not submitted attendance for today's Period 3.", "Attendance", atTime(0, "10:50"), true, "/teacher/attendance"),
     n("nt_t5", "Leave request under review", "Your casual leave request is with the Vice Principal.", "Announcements", atTime(-1, "12:00"), true, "/teacher/calendar"),
@@ -188,7 +188,7 @@ export const meetingRequests: MeetingRequest[] = [
 ];
 students.filter((s) => s.classId === "cls_9_A").slice(0, 3).forEach((s, i) => meetingRequests.push({
   id: `mt_auto_${i}`, parentName: s.guardians[0]!.name, studentId: s.id, studentName: s.name, teacherId: DEMO_IDS.teacher, teacherName: "Priya Venkatesh", subject: "Mathematics",
-  reason: "Suggested by AI performance analysis: scores below 50% in the last two assessments", preferredDate: daysFromToday(3 + i), preferredSlot: ["9:00 AM", "9:20 AM", "9:40 AM"][i]!, mode: "In person", status: "Requested", createdAt: atTime(-1, "07:10"), initiatedBy: "System",
+  reason: "Suggested by performance analysis (demo): scores below 50% in the last two assessments", preferredDate: daysFromToday(3 + i), preferredSlot: ["9:00 AM", "9:20 AM", "9:40 AM"][i]!, mode: "In person", status: "Requested", createdAt: atTime(-1, "07:10"), initiatedBy: "System",
 }));
 
 // ---------------- Study materials ----------------
@@ -295,7 +295,7 @@ export const activities: ActivityItem[] = [
 ];
 
 export const messageTemplates = [
-  { id: "tpl_1", name: "Fee reminder", channel: "SMS", body: "Dear Parent, the {term} fee of {amount} for {student} is due on {due_date}. Pay securely via the AI Acharya app. – AAIS" },
+  { id: "tpl_1", name: "Fee reminder", channel: "SMS", body: "Dear Parent, the {term} fee of {amount} for {student} is due on {due_date}. Pay securely via the School Management System app. – AAIS" },
   { id: "tpl_2", name: "Absence alert", channel: "SMS", body: "Dear Parent, {student} ({class}) was marked absent today. Please contact the class teacher if this is unexpected. – AAIS" },
   { id: "tpl_3", name: "PTM invitation", channel: "Email", body: "Dear {parent},\n\nYou are invited to the Parent–Teacher Meeting on {date}. Please book a slot in the Parent Portal.\n\nRegards,\nPrincipal" },
   { id: "tpl_4", name: "Exam schedule", channel: "Email", body: "Dear {parent},\n\nThe {exam} schedule for {class} is now available in the portal. Please help {student} prepare.\n\nExamination Cell" },

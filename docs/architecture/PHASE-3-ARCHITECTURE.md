@@ -1,4 +1,4 @@
-# AI Acharya — Phase 3 Architecture: Multi-School SaaS and Backend Foundation
+# School Management System — Phase 3 Architecture: Multi-School SaaS and Backend Foundation
 
 **Status:** proposal for review. Nothing in this document has been implemented. The existing frontend has not been moved or changed.
 **Stack:** NestJS · PostgreSQL · Prisma · Redis · Swagger (OpenAPI) · Docker.
@@ -43,11 +43,11 @@ This document covers the ten Phase 3 design tasks and the eight deliverables req
 ### 1.1 Target layout (npm workspaces)
 
 ```
-ai-acharya/                          (repository root, current folder)
+AI-SCHOOL/                           (repository root, current folder)
 ├─ apps/
 │  ├─ web/                           ← current frontend, moved with `git mv` (history kept)
 │  │  ├─ src/  e2e/  public/  index.html  vite.config.ts  playwright.config.ts …
-│  │  └─ package.json                (name: @acharya/web)
+│  │  └─ package.json                (name: @sms/web)
 │  ├─ api/                           ← NEW NestJS service
 │  │  ├─ src/
 │  │  │  ├─ main.ts                  (bootstrap, helmet, cookies, CSRF, Swagger, shutdown hooks)
@@ -72,11 +72,11 @@ ai-acharya/                          (repository root, current folder)
 │  │  ├─ test/
 │  │  │  ├─ tenant-isolation/        (cross-tenant tests against a real PostgreSQL)
 │  │  │  └─ e2e/                     (HTTP tests with supertest)
-│  │  └─ package.json                (name: @acharya/api)
+│  │  └─ package.json                (name: @sms/api)
 │  └─ mobile/                        (reserved; not created until its phase)
 ├─ packages/
 │  └─ shared/                        ← moved from src/shared (zod schemas, roles, permissions, pagination)
-│     └─ package.json                (name: @acharya/shared; builds to ESM + .d.ts)
+│     └─ package.json                (name: @sms/shared; builds to ESM + .d.ts)
 ├─ infra/
 │  ├─ docker/
 │  │  ├─ docker-compose.yml          (postgres, redis, api; dev only)
@@ -93,7 +93,7 @@ ai-acharya/                          (repository root, current folder)
 ### 1.2 Toolchain notes
 
 - **TypeScript version for the API.** The frontend uses the TypeScript 7 native compiler. NestJS relies on legacy decorators and `emitDecoratorMetadata`. I will verify at the start of implementation whether TypeScript 7 supports both; if not, `apps/api` pins its own TypeScript 5.x/6.x (the same isolation pattern already used for `tools/lint`) and builds with SWC. Type checking of `packages/shared` runs under both.
-- **Validation shared with the frontend:** request bodies are validated with the zod schemas in `@acharya/shared` (through a zod validation pipe), so the browser and the server apply identical rules (phone `+91`, password policy, pagination limits). Swagger documents are generated from the same schemas.
+- **Validation shared with the frontend:** request bodies are validated with the zod schemas in `@sms/shared` (through a zod validation pipe), so the browser and the server apply identical rules (phone `+91`, password policy, pagination limits). Swagger documents are generated from the same schemas.
 - **Versions:** current NestJS major, current Prisma major, PostgreSQL 18 (native `uuidv7()`), Redis 7/8 or Valkey. Exact versions are pinned during step 2 of implementation after checking compatibility with Node 24.
 
 ---
@@ -117,14 +117,14 @@ ai-acharya/                          (repository root, current folder)
                  │ platform_staff, platform_sessions, plans, schools (registry),     │
                  │ subscriptions, registrations, support, platform settings/audit    │
   platform.      │ Login: POST /api/v1/platform/auth/login  (TOTP mandatory)         │
-  aiacharya.com  │ Cookie: __Host-acharya_psid   DB role: acharya_platform           │
+  sms.example  │ Cookie: __Host-sms_psid   DB role: acharya_platform           │
                  │ NO grants on school domain tables (students, fees, attendance …)  │
                  └───────────────────────────────────────────────────────────────────┘
                  ┌────────────────────────── SCHOOL REALM ───────────────────────────┐
                  │ users (global identity), school_memberships (user × school × role)│
   app.           │ all school data, every row carries school_id, RLS enforced        │
-  aiacharya.com  │ Login: POST /api/v1/auth/login                                    │
-                 │ Cookie: __Host-acharya_sid    DB role: acharya_app                │
+  sms.example  │ Login: POST /api/v1/auth/login                                    │
+                 │ Cookie: __Host-sms_sid    DB role: acharya_app                │
                  └───────────────────────────────────────────────────────────────────┘
 ```
 
@@ -422,7 +422,7 @@ model Role {
 }
 
 model Permission {
-  key         String    @id                          // same keys as @acharya/shared permissions
+  key         String    @id                          // same keys as @sms/shared permissions
   scope       RoleScope                              // "school" | "driver"; platform permissions are separate
   description String
   @@map("permissions")
@@ -510,7 +510,7 @@ CREATE POLICY tenant_isolation ON students
 | Aspect | Design |
 |---|---|
 | Mechanism | **Server-side opaque sessions**, not JWT. 256-bit random id; only its SHA-256 is stored. Immediate revocation (logout, disable, password change, school deactivation) works without token blacklists. |
-| Cookie | `__Host-acharya_sid`; `HttpOnly; Secure; SameSite=Lax; Path=/`; no `Domain` (the `__Host-` prefix enforces this). |
+| Cookie | `__Host-sms_sid`; `HttpOnly; Secure; SameSite=Lax; Path=/`; no `Domain` (the `__Host-` prefix enforces this). |
 | Store | Redis `session:{hash}` → `{userId, activeSchoolId, membershipId, roles, permVersion, createdAt, lastSeenAt, remember, ip, uaHash}` with TTL. Postgres `user_sessions` keeps device metadata for "active sessions" and audit. |
 | Lifetime | Matches the frontend: 8 h without "remember me", 7 days with it. Idle timeout 30 min for admin/finance roles, 8 h for others. Absolute maximum 7 days. |
 | Rotation | New session id on login, school switch, privilege change and password change (prevents fixation). |
@@ -532,14 +532,14 @@ CREATE POLICY tenant_isolation ON students
 
 ### 5.3 Passwords, OTP, invitations
 
-- **Password policy:** the existing `@acharya/shared` rules (minimum 8, mixed classes) plus a server check against a breached-password list (k-anonymity range API, optional and behind a flag; not connected without approval). Reuse of the last 5 passwords is blocked.
+- **Password policy:** the existing `@sms/shared` rules (minimum 8, mixed classes) plus a server check against a breached-password list (k-anonymity range API, optional and behind a flag; not connected without approval). Reuse of the last 5 passwords is blocked.
 - **Reset OTP:** 6 digits from a CSPRNG; stored as an HMAC in Redis with a 10-min TTL; 5 attempts; resend after 30 s; the response is the same whether or not the account exists. A successful reset revokes all sessions.
 - **Delivery:** `SmsProvider` / `EmailProvider` interfaces. Phase 3 ships a **development adapter that writes to the server log in development only**. No real SMS or email provider is connected without your approval.
 - **Invitations (school onboarding, staff, parents):** single-use token (256-bit, stored hashed), 72 h expiry, bound to email or phone. Accepting it sets the password and activates the membership.
 
 ### 5.4 Platform realm
 
-- Separate endpoints (`/api/v1/platform/auth/*`), table (`platform_staff`), sessions (`platform:session:*`) and cookie (`__Host-acharya_psid`).
+- Separate endpoints (`/api/v1/platform/auth/*`), table (`platform_staff`), sessions (`platform:session:*`) and cookie (`__Host-sms_psid`).
 - **TOTP 2FA mandatory** (RFC 6238); recovery codes stored hashed. Idle timeout 15 min, absolute 12 h.
 - Optional IP allow-list for platform staff, set by configuration.
 - Platform roles: `platform_super_admin`, `support`, `billing`, `onboarding`, each with its own `platform.*` permissions. The frontend's `services.auth.login` routes `platform_super_admin` to these endpoints in the API adapter only; no UI change is needed.
@@ -553,7 +553,7 @@ Request
   → CsrfGuard                (unsafe methods)
   → RealmGuard               (platform routes accept only platform sessions, and the reverse)
   → PermissionGuard          (@RequirePermission('students.view') against the session's permission set;
-                              same keys as @acharya/shared, so UI and API agree)
+                              same keys as @sms/shared, so UI and API agree)
   → TenantTransaction        (BEGIN; set_config('app.school_id', …, true) …; handler; COMMIT)
   → Resource policy          (ownership: teacher → own classes, parent → own children,
                               driver → own route, student → self)
@@ -841,7 +841,7 @@ Likelihood (L) and Impact (I): H = high, M = medium, L = low. Each threat has a 
 |---|---|---|---|
 | 0 | **Safety point.** Full backup (tracked patch + untracked tar, as in Phase 2). **Decision needed (12.3 #1)** on a Git safety commit | Backup integrity check (`git apply --check -R`) | n/a |
 | 1 | Create root `package.json` with workspaces; `git mv` frontend files into `apps/web/` (src, e2e, public, configs, tsconfigs, index.html) | `npm install`; in `apps/web`: lint (0 errors / 29 warnings), typecheck, 77 unit, build, **101 Playwright** | `git mv` back, or restore from step 0 |
-| 2 | Move `src/shared` → `packages/shared` as `@acharya/shared`; `apps/web` keeps the `@/shared/*` alias pointing at the package (no app import changes) | Same as step 1 | Revert the alias and move back |
+| 2 | Move `src/shared` → `packages/shared` as `@sms/shared`; `apps/web` keeps the `@/shared/*` alias pointing at the package (no app import changes) | Same as step 1 | Revert the alias and move back |
 | 3 | Root scripts: `dev:web`, `dev:api`, `test`, `test:e2e`, `check` delegate to workspaces; `tools/lint` covers all workspaces | Same as step 1, from the root | Restore root scripts |
 | 4 | Add `apps/api` and `infra/` (new files only) | `docker compose up` healthy; API unit/integration/isolation tests | Delete the new folders |
 
@@ -862,7 +862,7 @@ Rules: the six tagline edits move with their files and are not altered. No front
 1. Monorepo migration (11.1, steps 0–3), with every existing check green.
 2. `apps/api` skeleton: config validation, logging, error filter, request id, helmet/CSP, cookies, CSRF, rate limiting, Swagger, health, graceful shutdown.
 3. `infra/docker`: PostgreSQL 18 + Redis containers, database-role bootstrap, `.env.example`.
-4. Prisma foundation schema + baseline migration with RLS, grants, triggers, `stats.*` functions; seeds (plans, permission catalogue from `@acharya/shared`, 12 school role templates + bus driver); development-only demo data, clearly separated.
+4. Prisma foundation schema + baseline migration with RLS, grants, triggers, `stats.*` functions; seeds (plans, permission catalogue from `@sms/shared`, 12 school role templates + bus driver); development-only demo data, clearly separated.
 5. Auth (school realm), platform auth with TOTP, sessions, school selection, password reset with the development OTP adapter, invitations.
 6. Authorization: permission guard, realm guard, tenant transaction, resource-policy scaffolding.
 7. Platform APIs (7.2) and onboarding APIs (7.3), including provisioning.
@@ -883,7 +883,7 @@ Rules: the six tagline edits move with their files and are not altered. No front
 
 ### 12.3 Decisions (approved 2026-12-10)
 
-Approved answers: 1 no automatic commits, the user reviews and approves commits; 2 separate TypeScript inside `apps/api` (6.0.3); 3 production domains `platform.aiacharya.com` and `app.aiacharya.com`; 4 school-admin 2FA optional initially (not built in Phase 3, `school_settings.two_factor_policy` reserved); 5 Platform Super Admin 2FA mandatory (built); 6 multi-school picker in Phase 3 (built); 7 no real SMS, email, payment or CAPTCHA (development adapter only); 8 hosting and region decided at deployment.
+Approved answers: 1 no automatic commits, the user reviews and approves commits; 2 separate TypeScript inside `apps/api` (6.0.3); 3 production domains `platform.sms.example` and `app.sms.example`; 4 school-admin 2FA optional initially (not built in Phase 3, `school_settings.two_factor_policy` reserved); 5 Platform Super Admin 2FA mandatory (built); 6 multi-school picker in Phase 3 (built); 7 no real SMS, email, payment or CAPTCHA (development adapter only); 8 hosting and region decided at deployment.
 
 The original recommendations follow for reference.
 
@@ -919,7 +919,7 @@ This section records what was actually implemented and where it differs from sec
 
 | Requirement | Control | Test |
 |---|---|---|
-| Separate host-only cookies per portal | `__Host-acharya_sid` (school), `__Host-acharya_psid` (platform): Secure, HttpOnly, Path=/, no Domain | `test/http/session-security.test.ts` (cookie attributes, realm separation) |
+| Separate host-only cookies per portal | `__Host-sms_sid` (school), `__Host-sms_psid` (platform): Secure, HttpOnly, Path=/, no Domain | `test/http/session-security.test.ts` (cookie attributes, realm separation) |
 | Never trust frontend school ids | No route takes a school id except the picker, which only names a choice; strict bodies and queries refuse extra fields | `test/http/cross-tenant.test.ts` |
 | Revalidate membership on selection | `selectSchool` re-reads memberships from the database; the guard re-checks when `permver:school:{id}` moves | `session-security.test.ts` (school picker block) |
 | SECURITY DEFINER hardening | fixed `search_path = pg_catalog, pg_temp`; owned by NOLOGIN definer roles; PUBLIC EXECUTE revoked; explicit grants per realm | `test/db/catalogue.test.ts` (exact EXECUTE matrix) |

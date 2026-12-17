@@ -1,11 +1,11 @@
 /**
- * Domain models for AI Acharya.
+ * Domain models for School Management System.
  * These mirror the expected backend DTOs; the API layer (Phase 2) should return these shapes.
  * All dates are ISO-8601 strings; all money is in whole rupees (INR).
  */
 
 export type Role =
-  /** Runs the whole AI Acharya SaaS platform (all schools). Not a member of any school. */
+  /** Runs the whole School Management System SaaS platform (all schools). Not a member of any school. */
   | "platform_super_admin"
   /** School Owner / Super Admin: full control of ONE registered school. */
   | "super_admin"
@@ -39,7 +39,7 @@ export interface SessionUser {
   childIds?: ID[];
   /** The school this account belongs to. Platform accounts use the reserved id "platform". */
   schoolId: ID;
-  /** Display name of the user's school (or "AI Acharya Platform"). */
+  /** Display name of the user's school (or "School Management System Platform"). */
   schoolName?: string;
 }
 

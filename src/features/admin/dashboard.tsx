@@ -74,7 +74,7 @@ export default function AdminDashboard() {
               </Card>
             )}
             <Card className="border-primary/25">
-              <CardHeaderRow title={<span className="flex items-center gap-2"><Sparkles className="size-4 text-primary" /> AI insights</span>} description="Patterns worth a look — verify before acting" />
+              <CardHeaderRow title={<span className="flex items-center gap-2"><Sparkles className="size-4 text-primary" /> Suggestions (demo)</span>} description="Patterns worth a look — verify before acting" />
               <CardContent className="space-y-2.5">
                 {d.insights.map((i) => {
                   const s = INSIGHT_STYLE[i.severity];

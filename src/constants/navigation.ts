@@ -31,9 +31,9 @@ export const NAVIGATION: Record<Portal, NavGroup[]> = {
       { label: "Assignments", to: "/student/assignments", icon: ClipboardList },
       { label: "Subjects", to: "/student/subjects", icon: BookOpen },
     ] },
-    { label: "Learn with AI", items: [
-      { label: "AI Study Assistant", to: "/student/ai-assistant", icon: Sparkles },
-      { label: "AI Mock Tests", to: "/student/mock-tests", icon: BrainCircuit },
+    { label: "Practice & help", items: [
+      { label: "Assistant (Demo)", to: "/student/ai-assistant", icon: Sparkles },
+      { label: "Practice Tests (Demo)", to: "/student/mock-tests", icon: BrainCircuit },
     ] },
     { label: "School life", items: [
       { label: "Notices", to: "/student/notices", icon: Megaphone },
@@ -56,7 +56,7 @@ export const NAVIGATION: Record<Portal, NavGroup[]> = {
     { label: "Stay connected", items: [
       { label: "Messages & Meetings", to: "/parent/messages", icon: MessageSquare, badgeKey: "messages" },
       { label: "Notices", to: "/parent/notices", icon: Megaphone },
-      { label: "AI Assistant", to: "/parent/ai-assistant", icon: Sparkles },
+      { label: "Assistant (Demo)", to: "/parent/ai-assistant", icon: Sparkles },
       { label: "Notifications", to: "/parent/notifications", icon: Bell, badgeKey: "notifications" },
       { label: "Settings", to: "/parent/settings", icon: Settings },
     ] },
@@ -73,7 +73,7 @@ export const NAVIGATION: Record<Portal, NavGroup[]> = {
       { label: "Calendar", to: "/teacher/calendar", icon: Calendar },
     ] },
     { label: "Tools", items: [
-      { label: "AI Teaching Assistant", to: "/teacher/ai-assistant", icon: Bot },
+      { label: "Assistant (Demo)", to: "/teacher/ai-assistant", icon: Bot },
       { label: "Messages", to: "/teacher/messages", icon: MessageSquare, badgeKey: "messages" },
       { label: "Notices", to: "/teacher/notices", icon: Megaphone },
       { label: "Notifications", to: "/teacher/notifications", icon: Bell, badgeKey: "notifications" },
@@ -83,7 +83,7 @@ export const NAVIGATION: Record<Portal, NavGroup[]> = {
   admin: [
     { items: [
       { label: "Dashboard", to: "/admin", icon: LayoutDashboard, end: true, permission: "admin.dashboard" },
-      { label: "AI Insights", to: "/admin/ai-assistant", icon: Sparkles, permission: "ai.use" },
+      { label: "Assistant (Demo)", to: "/admin/ai-assistant", icon: Sparkles, permission: "ai.use" },
     ] },
     { label: "People", items: [
       { label: "Admissions", to: "/admin/admissions", icon: UserPlus, permission: "admissions.view" },
@@ -114,7 +114,7 @@ export const NAVIGATION: Record<Portal, NavGroup[]> = {
       { label: "Settings", to: "/admin/settings", icon: Settings },
     ] },
   ],
-  // Platform Super Admin: the AI Acharya SaaS platform. No school-level (student) pages exist here.
+  // Platform Super Admin: the School Management System SaaS platform. No school-level (student) pages exist here.
   platform: [
     { items: [
       { label: "Platform Dashboard", to: "/platform", icon: Gauge, end: true, permission: "platform.dashboard" },

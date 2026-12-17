@@ -10,7 +10,8 @@ import { Checkbox } from "@/components/ui/misc";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PasswordField, PhoneField, SelectField, TextField } from "@/components/forms";
-import { ROLES, ROLE_LIST, PORTAL_HOME, portalForRole } from "@/constants/roles";
+import { ROLES, PORTAL_HOME, portalForRole, rolesInFamily, type RoleFamily } from "@/constants/roles";
+import { PRODUCT_NAME } from "@/constants";
 import { email, phoneWithCountry } from "@/lib/validation";
 import { cn } from "@/lib/utils";
 import { services, ServiceError, USE_MOCK_API, type LoginResult, type SchoolChoice, type SecondFactorChallenge } from "@/services";
@@ -23,15 +24,16 @@ import { SchoolPickerStep, SecondFactorStep } from "./login-steps";
 type Step = { kind: "school"; schools: SchoolChoice[]; remember: boolean } | { kind: "second-factor"; challenge: SecondFactorChallenge; remember: boolean };
 
 type Audience = "student" | "parent" | "teacher" | "staff" | "driver" | "platform";
-const AUDIENCES: { id: Audience; label: string; icon: typeof GraduationCap; hint: string }[] = [
-  { id: "student", label: "Student", icon: GraduationCap, hint: "Learn & practise" },
-  { id: "parent", label: "Parent", icon: Users, hint: "Track progress" },
-  { id: "teacher", label: "Teacher", icon: BookOpenCheck, hint: "Teach & assess" },
-  { id: "staff", label: "School staff", icon: Briefcase, hint: "Administration" },
-  { id: "driver", label: "Bus driver", icon: Bus, hint: "Trips & route" },
-  { id: "platform", label: "Platform team", icon: ShieldCheck, hint: "All schools" },
+/** One button per role family (see ROLE_FAMILIES). School Staff covers the nine staff roles, picked below. */
+const AUDIENCES: { id: Audience; label: RoleFamily; icon: typeof GraduationCap; hint: string }[] = [
+  { id: "student", label: "Student", icon: GraduationCap, hint: "Classes & results" },
+  { id: "parent", label: "Parent", icon: Users, hint: "Your child's progress" },
+  { id: "teacher", label: "Teacher", icon: BookOpenCheck, hint: "Classes & marking" },
+  { id: "staff", label: "School Staff", icon: Briefcase, hint: "Administration" },
+  { id: "driver", label: "Bus Driver", icon: Bus, hint: "Route & pickups" },
+  { id: "platform", label: "Platform Admin", icon: ShieldCheck, hint: "All schools" },
 ];
-const STAFF_ROLES = ROLE_LIST.filter((r) => r.portal === "admin");
+const STAFF_ROLES = rolesInFamily("School Staff");
 
 /** The single role behind each non-staff audience. */
 const AUDIENCE_ROLE: Record<Exclude<Audience, "staff">, Role> = { student: "student", parent: "parent", teacher: "teacher", driver: "bus_driver", platform: "platform_super_admin" };
@@ -140,7 +142,7 @@ export default function LoginPage() {
 
   return (
     <>
-      <AuthHeader title="Welcome back 👋" description="Sign in to your AI Acharya account to continue." />
+      <AuthHeader title="Welcome back 👋" description={`Sign in to ${PRODUCT_NAME} to continue.`} />
 
       <fieldset className="mb-6">
         <legend className="mb-2.5 text-sm font-medium">I am a…</legend>
@@ -203,7 +205,7 @@ export default function LoginPage() {
         </Tabs>
 
         {method === "email" ? (
-          <TextField label="Email address" type="email" autoComplete="username" placeholder="you@school.edu.in" error={formState.errors.email?.message} required {...register("email")} />
+          <TextField label="Email address" type="email" autoComplete="username" placeholder="you@springdale.example" error={formState.errors.email?.message} required {...register("email")} />
         ) : (
           <Controller
             control={control}
@@ -240,7 +242,7 @@ export default function LoginPage() {
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        New to the school? <a href="mailto:admissions@aiacharya.example" className="font-medium text-primary hover:underline">Contact admissions</a>
+        New to the school? <a href="mailto:admissions@springdale.example" className="font-medium text-primary hover:underline">Contact admissions</a>
       </p>
 
       {USE_MOCK_API && (
@@ -253,7 +255,7 @@ export default function LoginPage() {
           {demoOpen && (
             <div className="border-t border-dashed border-warning/50 px-4 pb-4 pt-3 text-xs animate-fade-in">
               <p className="mb-3 text-muted-foreground">
-                Sign-in is <strong className="text-foreground">simulated in the browser</strong> and is not secure. Every demo password is <code className="rounded bg-muted px-1 font-mono">Demo@1234</code>. Reset-password codes are <code className="rounded bg-muted px-1 font-mono">123456</code>. Five wrong passwords lock an account; <code className="font-mono">locked@aiacharya.edu.in</code> starts locked and <code className="font-mono">inactive@aiacharya.edu.in</code> is deactivated. Driver identity checks are simulated too (code <code className="rounded bg-muted px-1 font-mono">123456</code>).
+                Sign-in is <strong className="text-foreground">simulated in the browser</strong> and is not secure. Every demo password is <code className="rounded bg-muted px-1 font-mono">Demo@1234</code>. Reset-password codes are <code className="rounded bg-muted px-1 font-mono">123456</code>. Five wrong passwords lock an account; <code className="font-mono">locked@springdale.example</code> starts locked and <code className="font-mono">inactive@springdale.example</code> is deactivated. Driver identity checks are simulated too (code <code className="rounded bg-muted px-1 font-mono">123456</code>).
               </p>
               <ul className="grid gap-1.5 sm:grid-cols-2">
                 {services.auth.getDemoAccounts().map((a) => (

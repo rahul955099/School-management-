@@ -41,7 +41,7 @@ test("unknown addresses show the not-found page", async ({ page }) => {
 test("wrong password is rejected and the password field is cleared", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("radio", { name: /^Teacher/ }).click();
-  await page.getByLabel("Email address").fill("priya.venkatesh@aiacharya.edu.in");
+  await page.getByLabel("Email address").fill("priya.venkatesh@springdale.example");
   await page.getByRole("textbox", { name: "Password", exact: true }).fill("not-the-password");
   await page.getByRole("button", { name: /^Sign in as/ }).click();
   await expect(page.getByText("Sign-in failed")).toBeVisible();
@@ -116,9 +116,9 @@ test("Bus Driver opens /driver and cannot open student academic records", async 
 
 test("a deactivated account explains why it can't sign in", async ({ page }) => {
   await page.goto("/login");
-  await page.getByRole("radio", { name: /School staff/ }).click();
+  await page.getByRole("radio", { name: /School Staff/ }).click();
   await page.getByLabel("Staff role").selectOption({ label: "Receptionist" });
-  await page.getByLabel("Email address").fill("inactive@aiacharya.edu.in");
+  await page.getByLabel("Email address").fill("inactive@springdale.example");
   await page.getByRole("textbox", { name: "Password", exact: true }).fill("Demo@1234");
   await page.getByRole("button", { name: /^Sign in as/ }).click();
   await expect(page.getByText("Account deactivated")).toBeVisible();
@@ -134,7 +134,7 @@ test("the role picker works with the keyboard", async ({ page }) => {
   await expect(page.getByRole("radio", { name: /^Parent/ })).toHaveAttribute("aria-checked", "true");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");
-  await expect(page.getByRole("radio", { name: /^Platform team/ })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("radio", { name: /^Platform Admin/ })).toHaveAttribute("aria-checked", "true");
   await expect(page.getByRole("button", { name: "Sign in as Platform Super Admin" })).toBeVisible();
 });
 
@@ -142,7 +142,7 @@ test("the driver signs out after confirming, and no password is stored", async (
   await login(page, "bus_driver");
   await page.getByRole("button", { name: /^Open profile menu/ }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
-  await expect(page.getByRole("alertdialog", { name: "Sign out of AI Acharya?" })).toBeVisible();
+  await expect(page.getByRole("alertdialog", { name: "Sign out of School Management System?" })).toBeVisible();
   await page.getByRole("alertdialog").getByRole("button", { name: "Sign out" }).click();
   await page.waitForURL(/\/login$/);
   await page.goto("/driver");

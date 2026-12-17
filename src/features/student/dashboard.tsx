@@ -123,7 +123,7 @@ export default function StudentDashboard() {
                         const future = parseISO(w.date) > now;
                         return (
                           <div key={w.day} className="text-center">
-                            <div className={cn("mx-auto flex size-9 items-center justify-center rounded-lg text-[10px] font-bold", future ? "border border-dashed text-muted-foreground" : w.status === "Present" ? "bg-success/15 text-success" : w.status === "Late" || w.status === "Half Day" ? "bg-warning/20 text-[color-mix(in_oklch,var(--warning)_55%,var(--foreground))]" : w.status === "Holiday" ? "bg-muted text-muted-foreground" : "bg-destructive/12 text-destructive")} title={future ? "Upcoming" : w.status}>
+                            <div className={cn("mx-auto flex size-9 items-center justify-center rounded-lg text-[10px] font-bold", future ? "border border-dashed text-muted-foreground" : w.status === "Present" ? "bg-success/15 text-[color-mix(in_oklch,var(--success)_80%,var(--foreground))]" : w.status === "Late" || w.status === "Half Day" ? "bg-warning/20 text-[color-mix(in_oklch,var(--warning)_55%,var(--foreground))]" : w.status === "Holiday" ? "bg-muted text-muted-foreground" : "bg-destructive/12 text-destructive")} title={future ? "Upcoming" : w.status}>
                               {future ? "–" : w.status === "Present" ? "P" : w.status === "Late" ? "L" : w.status === "Holiday" ? "H" : w.status === "Half Day" ? "½" : "A"}
                             </div>
                             <span className="mt-1 block text-[11px] text-muted-foreground">{w.day}</span>
@@ -179,7 +179,7 @@ export default function StudentDashboard() {
                 </CardContent>
               </Card>
               <Card>
-                <CardHeaderRow title={<span className="flex items-center gap-2"><Sparkles className="size-4 text-primary" /> AI recommendations</span>} description="Personalised for you · estimates, not certainties" />
+                <CardHeaderRow title={<span className="flex items-center gap-2"><Sparkles className="size-4 text-primary" /> Suggestions (demo)</span>} description="Personalised for you · estimates, not certainties" />
                 <CardContent className="space-y-3">
                   {d.recommendations.map((r) => {
                     const Icon = REC_ICON[r.type];

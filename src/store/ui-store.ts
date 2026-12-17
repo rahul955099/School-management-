@@ -38,7 +38,7 @@ export const useUIStore = create<UIState>()(
       addRecentSearch: (q) => set((s) => ({ recentSearches: [q, ...s.recentSearches.filter((x) => x !== q)].slice(0, 6) })),
       clearRecentSearches: () => set({ recentSearches: [] }),
     }),
-    { name: "acharya-ui" },
+    { name: "sms-ui" },
   ),
 );
 

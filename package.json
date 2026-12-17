@@ -1,7 +1,7 @@
 {
-  "name": "ai-acharya-frontend",
+  "name": "school-management-system",
   "version": "0.1.0",
-  "description": "AI Acharya – AI-Powered School Management & Learning Platform (frontend)",
+  "description": "School Management System – run your whole school from one place (frontend)",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

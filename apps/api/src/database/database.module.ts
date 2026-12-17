@@ -8,8 +8,8 @@ import { TenantDb } from "./tenant-db";
 @Global()
 @Module({
   providers: [
-    { provide: APP_DB, inject: [ENV], useFactory: (env: Env) => createDb(env.DATABASE_APP_URL, "acharya-api-school") },
-    { provide: PLATFORM_DB, inject: [ENV], useFactory: (env: Env) => createDb(env.DATABASE_PLATFORM_URL, "acharya-api-platform") },
+    { provide: APP_DB, inject: [ENV], useFactory: (env: Env) => createDb(env.DATABASE_APP_URL, "sms-api-school") },
+    { provide: PLATFORM_DB, inject: [ENV], useFactory: (env: Env) => createDb(env.DATABASE_PLATFORM_URL, "sms-api-platform") },
     TenantDb,
     PlatformDb,
   ],

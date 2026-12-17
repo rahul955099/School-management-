@@ -62,7 +62,7 @@ const DEPT: Record<string, string> = { Mathematics: "Mathematics", Science: "Sci
 function makeTeacher(id: string, name: string, gender: "Male" | "Female", subject: string, n: number): Teacher {
   const exp = rng.int(3, 22);
   return {
-    id, employeeId: `AAIS-T${pad(n, 3)}`, name, gender, email: emailOf(name, "aiacharya.edu.in"), phone: phone(), subjects: [subject], classIds: [],
+    id, employeeId: `SPS-T${pad(n, 3)}`, name, gender, email: emailOf(name, "springdale.example"), phone: phone(), subjects: [subject], classIds: [],
     qualification: QUALS[subject] ?? "M.A., B.Ed.", experienceYears: exp, joiningDate: iso(subMonths(TODAY, rng.int(6, 12 * Math.min(exp, 12)))),
     designation: exp > 15 ? "Senior Teacher (HOD)" : exp > 8 ? "Senior Teacher" : "Teacher", department: DEPT[subject] ?? "General",
     status: rng.chance(0.05) ? "On Leave" : "Active", performance: rng.int(72, 97), attendancePct: rng.int(88, 99), salary: 38000 + exp * 2800 + rng.int(0, 6000),
@@ -88,7 +88,7 @@ function freshName(gender: "Male" | "Female") {
 // Demo teacher: Priya Venkatesh, Mathematics, 8-A, 8-B, 9-A, 10-A.
 usedNames.add("Priya Venkatesh");
 const priya = makeTeacher(DEMO_IDS.teacher, "Priya Venkatesh", "Female", "Mathematics", tCounter++);
-Object.assign(priya, { experienceYears: 12, designation: "Senior Teacher (HOD)", qualification: "M.Sc. Mathematics, B.Ed., NET", email: "priya.venkatesh@aiacharya.edu.in", phone: "9849012345", performance: 94, attendancePct: 98, status: "Active" });
+Object.assign(priya, { experienceYears: 12, designation: "Senior Teacher (HOD)", qualification: "M.Sc. Mathematics, B.Ed., NET", email: "priya.venkatesh@springdale.example", phone: "9849012345", performance: 94, attendancePct: 98, status: "Active" });
 teachers.push(priya);
 for (const cid of ["cls_8_A", "cls_8_B", "cls_9_A", "cls_10_A"]) { teacherFor.set(`${cid}|Mathematics`, priya.id); priya.classIds.push(cid); }
 
@@ -175,9 +175,9 @@ for (const c of classes) {
     studentAbility.set(id, ability);
     const age = c.grade + 5;
     roster.push({
-      id, admissionNo: `AAIS/${2026 - Math.min(c.grade - 1, 9)}/${admissionSeq++}`, rollNo: 0, name, gender,
+      id, admissionNo: `SPS/${2026 - Math.min(c.grade - 1, 9)}/${admissionSeq++}`, rollNo: 0, name, gender,
       dob: iso(subDays(subMonths(TODAY, age * 12), rng.int(0, 360))), grade: c.grade, section: c.section, classId: c.id,
-      email: emailOf(name, "students.aiacharya.edu.in"), phone: phone(),
+      email: emailOf(name, "students.springdale.example"), phone: phone(),
       address: `${rng.int(1, 40)}-${rng.int(1, 300)}, ${rng.pick(CITY_AREAS)}, Hyderabad, Telangana ${500000 + rng.int(1, 99)}`,
       bloodGroup: rng.pick(BLOOD), guardians: makeGuardians(surname), status: "Active",
       admissionDate: iso(subMonths(TODAY, rng.int(8, Math.max(9, (c.grade - 1) * 12)))),
@@ -195,7 +195,7 @@ for (const c of classes) {
     ];
     const demo: Student = {
       ...roster[0]!, id: isAarav ? DEMO_IDS.student : DEMO_IDS.sibling, name: isAarav ? "Aarav Sharma" : "Ananya Sharma",
-      gender: isAarav ? "Male" : "Female", email: isAarav ? "aarav.sharma@students.aiacharya.edu.in" : "ananya.sharma@students.aiacharya.edu.in",
+      gender: isAarav ? "Male" : "Female", email: isAarav ? "aarav.sharma@students.springdale.example" : "ananya.sharma@students.springdale.example",
       dob: isAarav ? "2013-06-14T00:00:00.000Z" : "2016-02-03T00:00:00.000Z", guardians: g, bloodGroup: isAarav ? "B+" : "O+",
       address: "12-4-88, Road No. 3, Banjara Hills, Hyderabad, Telangana 500034", attendancePct: isAarav ? 94.2 : 96.8, gpa: isAarav ? 8.7 : 9.2,
       house: isAarav ? "Raman" : "Tagore", transportRouteId: "rt_03", phone: isAarav ? "9123456780" : "9123456781",
@@ -402,7 +402,7 @@ let staffSeq = 1;
 for (const [role, dept, n] of STAFF_ROLES) for (let i = 0; i < n; i++) {
   const gender = rng.chance(0.5) ? "Male" : "Female";
   const name = freshName(gender);
-  staff.push({ id: `stf_${pad(staffSeq, 3)}`, employeeId: `AAIS-S${pad(staffSeq++, 3)}`, name, role, department: dept, email: emailOf(name, "aiacharya.edu.in"), phone: phone(), joiningDate: iso(subMonths(TODAY, rng.int(6, 120))), status: rng.chance(0.05) ? "On Leave" : "Active", salary: role === "Principal" ? 185000 : role === "Vice Principal" ? 135000 : ["Driver", "Security Guard", "Housekeeping"].includes(role) ? rng.int(18000, 26000) : rng.int(32000, 78000) });
+  staff.push({ id: `stf_${pad(staffSeq, 3)}`, employeeId: `SPS-S${pad(staffSeq++, 3)}`, name, role, department: dept, email: emailOf(name, "springdale.example"), phone: phone(), joiningDate: iso(subMonths(TODAY, rng.int(6, 120))), status: rng.chance(0.05) ? "On Leave" : "Active", salary: role === "Principal" ? 185000 : role === "Vice Principal" ? 135000 : ["Driver", "Security Guard", "Housekeeping"].includes(role) ? rng.int(18000, 26000) : rng.int(32000, 78000) });
 }
 staff[0]!.name = "Dr. Meenakshi Raghavan";
 
@@ -434,7 +434,7 @@ export const admissions: AdmissionApplication[] = Array.from({ length: 28 }, (_,
       { name: "Aadhaar (masked)", verified: status !== "Submitted" },
       { name: "Passport-size photograph", verified: true },
     ],
-    admissionNo: status === "Enrolled" ? `AAIS/2027/${2001 + i}` : undefined,
+    admissionNo: status === "Enrolled" ? `SPS/2027/${2001 + i}` : undefined,
   };
 });
 

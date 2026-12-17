@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put
 import { ApiTags } from "@nestjs/swagger";
 import type { Request } from "express";
 import { z } from "zod";
-import { email } from "@acharya/shared";
+import { email } from "@sms/shared";
 import { Errors } from "../common/errors";
 import { metaOf } from "../common/request";
 import { ApiZodBody, ZodPipe, zodBody } from "../common/zod";

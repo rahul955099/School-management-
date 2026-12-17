@@ -78,9 +78,9 @@ describe("API adapter: realms and school selection", () => {
 
 describe("mock school picker (development only)", () => {
   it("asks for a school, then signs in to the chosen one; unknown schools are refused", async () => {
-    const r = await services.auth.login({ identifier: "multischool@aiacharya.edu.in", password: "Demo@1234", role: "teacher", remember: false });
+    const r = await services.auth.login({ identifier: "multischool@springdale.example", password: "Demo@1234", role: "teacher", remember: false });
     expect(r.requiresSchoolSelection).toBe(true);
-    expect(r.schools?.map((s) => s.id)).toEqual(["sch_aais", "sch_gvps"]);
+    expect(r.schools?.map((s) => s.id)).toEqual(["sch_sps", "sch_gvps"]);
     expect(r.user.schoolId).toBe("");
     await expect(services.auth.selectSchool("sch_other")).rejects.toMatchObject({ code: "NOT_FOUND" });
     const picked = await services.auth.selectSchool("sch_gvps");

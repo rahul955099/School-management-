@@ -25,20 +25,20 @@ const env = {
   NODE_ENV: "development",
   PORT: "8088",
   // Browser origins allowed to call the API (school portal, platform console). Production:
-  // https://app.aiacharya.com and https://platform.aiacharya.com.
+  // https://app.sms.example and https://platform.sms.example.
   APP_ORIGINS: "http://localhost:5173,http://localhost:5180",
   PLATFORM_ORIGINS: "http://localhost:5173,http://localhost:5180",
-  DATABASE_APP_URL: pg("acharya_app", docker.ACHARYA_APP_PASSWORD, "acharya"),
-  DATABASE_PLATFORM_URL: pg("acharya_platform", docker.ACHARYA_PLATFORM_PASSWORD, "acharya"),
-  DATABASE_MIGRATOR_URL: pg("acharya_migrator", docker.ACHARYA_MIGRATOR_PASSWORD, "acharya"),
+  DATABASE_APP_URL: pg("acharya_app", docker.DB_APP_PASSWORD, "acharya"),
+  DATABASE_PLATFORM_URL: pg("acharya_platform", docker.DB_PLATFORM_PASSWORD, "acharya"),
+  DATABASE_MIGRATOR_URL: pg("acharya_migrator", docker.DB_MIGRATOR_PASSWORD, "acharya"),
   REDIS_URL: `redis://:${encodeURIComponent(docker.REDIS_PASSWORD)}@127.0.0.1:${docker.REDIS_PORT}/0`,
   SESSION_SECRET: secret("SESSION_SECRET"),
   TOTP_ENCRYPTION_KEY: secret("TOTP_ENCRYPTION_KEY"),
   // Tests only: a separate database and Redis db; the superuser URL lets tests recreate the test database.
-  TEST_DATABASE_APP_URL: pg("acharya_app", docker.ACHARYA_APP_PASSWORD, "acharya_test"),
-  TEST_DATABASE_PLATFORM_URL: pg("acharya_platform", docker.ACHARYA_PLATFORM_PASSWORD, "acharya_test"),
-  TEST_DATABASE_MIGRATOR_URL: pg("acharya_migrator", docker.ACHARYA_MIGRATOR_PASSWORD, "acharya_test"),
-  TEST_DATABASE_BACKUP_URL: pg("acharya_backup", docker.ACHARYA_BACKUP_PASSWORD, "acharya_test"),
+  TEST_DATABASE_APP_URL: pg("acharya_app", docker.DB_APP_PASSWORD, "acharya_test"),
+  TEST_DATABASE_PLATFORM_URL: pg("acharya_platform", docker.DB_PLATFORM_PASSWORD, "acharya_test"),
+  TEST_DATABASE_MIGRATOR_URL: pg("acharya_migrator", docker.DB_MIGRATOR_PASSWORD, "acharya_test"),
+  TEST_DATABASE_BACKUP_URL: pg("acharya_backup", docker.DB_BACKUP_PASSWORD, "acharya_test"),
   TEST_DATABASE_SUPERUSER_URL: pg("postgres", docker.POSTGRES_SUPERUSER_PASSWORD, "postgres"),
   TEST_REDIS_URL: `redis://:${encodeURIComponent(docker.REDIS_PASSWORD)}@127.0.0.1:${docker.REDIS_PORT}/15`,
 };

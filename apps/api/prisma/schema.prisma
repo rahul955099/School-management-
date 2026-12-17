@@ -1,4 +1,4 @@
-// AI Acharya — Phase 3 foundation schema (platform, identity, RBAC, subscriptions, onboarding, audit).
+// School Management System — Phase 3 foundation schema (platform, identity, RBAC, subscriptions, onboarding, audit).
 //
 // Security rules that Prisma cannot express (row-level security, grants, SECURITY DEFINER
 // functions, audit immutability, partial indexes) live in the hand-written migration

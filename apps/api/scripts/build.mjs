@@ -6,7 +6,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const shared = resolve(root, process.env.ACHARYA_SHARED_DIR ?? "../../src/shared");
+const shared = resolve(root, process.env.SMS_SHARED_DIR ?? "../../src/shared");
 const out = join(root, "dist");
 
 const options = {
@@ -33,7 +33,7 @@ for (const [srcDir, outDir] of [[join(root, "src"), join(out, "src")], [shared, 
     let rel = relative(dirname(target), join(out, "shared", "index.js")).replace(/\\/g, "/");
     if (!rel.startsWith(".")) rel = `./${rel}`;
     mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, code.replace(/require\("@acharya\/shared"\)/g, `require("${rel}")`) + `\n//# sourceMappingURL=${target.split(/[\\/]/).pop()}.map\n`);
+    writeFileSync(target, code.replace(/require\("@sms\/shared"\)/g, `require("${rel}")`) + `\n//# sourceMappingURL=${target.split(/[\\/]/).pop()}.map\n`);
     if (map) writeFileSync(`${target}.map`, map);
     count += 1;
   }

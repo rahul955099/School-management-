@@ -15,7 +15,7 @@ async function main() {
   }
   const { values } = parseArgs({ options: { email: { type: "string" }, name: { type: "string" } } });
   if (!values.email || !values.name) throw new Error('Usage: --email <address> --name "<full name>"');
-  const db = createDb(process.env.DATABASE_PLATFORM_URL!, "acharya-cli");
+  const db = createDb(process.env.DATABASE_PLATFORM_URL!, "sms-cli");
   const redis = new Redis(process.env.REDIS_URL!);
   try {
     const token = randomToken(32);

@@ -10,8 +10,8 @@ import { connect, inTenant } from "./pg";
 
 export const APP_ORIGIN = "http://localhost:5173";
 export const PLATFORM_ORIGIN = "http://localhost:5174";
-export const SCHOOL_COOKIE = "__Host-acharya_sid";
-export const PLATFORM_COOKIE = "__Host-acharya_psid";
+export const SCHOOL_COOKIE = "__Host-sms_sid";
+export const PLATFORM_COOKIE = "__Host-sms_psid";
 
 export interface Harness {
   app: INestApplication;

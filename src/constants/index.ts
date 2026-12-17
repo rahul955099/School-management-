@@ -1,8 +1,8 @@
-export const SCHOOL_NAME = "AI Acharya International School";
-export const PRODUCT_NAME = "AI Acharya";
-export const TAGLINE = "AI-Powered School Management & Learning Platform";
+export const SCHOOL_NAME = "Springdale Public School";
+export const PRODUCT_NAME = "School Management System";
+export const TAGLINE = "Run your whole school from one place";
 /** Short form for tight spaces such as the sidebar logo. */
-export const TAGLINE_SHORT = "AI-Powered School Platform";
+export const TAGLINE_SHORT = "Your whole school, one place";
 export const CURRENT_ACADEMIC_YEAR = "2026-27";
 export const ACADEMIC_YEARS = ["2024-25", "2025-26", "2026-27"];
 export const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];

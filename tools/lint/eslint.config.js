@@ -1,5 +1,5 @@
 /**
- * AI Acharya ESLint configuration (flat config, ESLint 9).
+ * School Management System ESLint configuration (flat config, ESLint 9).
  *
  * Lives in tools/lint with its own node_modules because typescript-eslint needs the
  * TypeScript JavaScript API, which TypeScript 7 (used by the app for tsc/build) no longer

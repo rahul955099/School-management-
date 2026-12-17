@@ -33,7 +33,7 @@ export async function http<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE
   if (!res.ok) {
     let payload: { code?: ServiceErrorCode; message?: string; details?: Record<string, unknown> } = {};
     try { payload = await res.json(); } catch { /* non-JSON error body */ }
-    if (res.status === 401) window.dispatchEvent(new CustomEvent("acharya:session-expired"));
+    if (res.status === 401) window.dispatchEvent(new CustomEvent("sms:session-expired"));
     // details carries e.g. attemptsLeft, actualRole, lockedUntil, retryAfterSecs and field errors.
     throw new ServiceError(payload.code ?? STATUS_CODES[res.status] ?? "UNKNOWN", payload.message ?? `Request failed (${res.status})`, payload.details);
   }
@@ -66,7 +66,7 @@ export function httpCollection<T extends { id: string }>(path: string): Collecti
 /** Server-sent events stream reader for AI token streaming. */
 export async function streamText(path: string, body: unknown, onToken?: (partial: string) => void, signal?: AbortSignal) {
   const res = await fetch(`${BASE_URL}${path}`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", Accept: "text/event-stream", "X-CSRF-Token": decodeURIComponent(csrfToken() ?? "") }, body: JSON.stringify(body), signal });
-  if (!res.ok || !res.body) throw new ServiceError("UNKNOWN", `AI request failed (${res.status})`);
+  if (!res.ok || !res.body) throw new ServiceError("UNKNOWN", `Assistant request failed (${res.status})`);
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let text = "";

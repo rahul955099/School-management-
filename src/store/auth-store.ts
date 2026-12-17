@@ -9,7 +9,7 @@ import type { LoginResult } from "@/services";
  * the browser closes). In Phase 2 the authoritative session is an HttpOnly cookie and this store
  * is hydrated from GET /me instead.
  */
-const KEY = "acharya-session";
+const KEY = "sms-session";
 
 interface PersistedSession {
   user: SessionUser;

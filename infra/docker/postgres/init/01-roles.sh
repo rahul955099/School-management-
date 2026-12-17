@@ -5,10 +5,10 @@
 set -eu
 
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres \
-  -v migrator_pw="$ACHARYA_MIGRATOR_PASSWORD" \
-  -v app_pw="$ACHARYA_APP_PASSWORD" \
-  -v platform_pw="$ACHARYA_PLATFORM_PASSWORD" \
-  -v backup_pw="$ACHARYA_BACKUP_PASSWORD" <<'SQL'
+  -v migrator_pw="$DB_MIGRATOR_PASSWORD" \
+  -v app_pw="$DB_APP_PASSWORD" \
+  -v platform_pw="$DB_PLATFORM_PASSWORD" \
+  -v backup_pw="$DB_BACKUP_PASSWORD" <<'SQL'
 -- Owns every schema object and runs migrations. Never used by the running API.
 CREATE ROLE acharya_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOREPLICATION PASSWORD :'migrator_pw';
 

@@ -24,7 +24,7 @@ test("Platform Super Admin lands on the platform dashboard with its own menu", a
     "Platform Users", "Platform Analytics", "Support Management", expect.stringMatching(/^Notifications/), "Audit Logs", "Platform Settings",
   ]);
   // The AI assistant and school data are not part of this portal.
-  await expect(page.getByRole("button", { name: "Open AI Acharya assistant" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Open assistant (demo)" })).toHaveCount(0);
   await expect(page.getByText("Aarav")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

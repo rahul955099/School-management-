@@ -10,7 +10,7 @@ import type { Portal } from "@/types";
 /** The role of the stored session (non-secret profile data), to pick the realm for logout. */
 function storedRole(): string | undefined {
   try {
-    const raw = localStorage.getItem("acharya-session") ?? sessionStorage.getItem("acharya-session");
+    const raw = localStorage.getItem("sms-session") ?? sessionStorage.getItem("sms-session");
     return raw ? (JSON.parse(raw) as { user?: { role?: string } }).user?.role : undefined;
   } catch {
     return undefined;

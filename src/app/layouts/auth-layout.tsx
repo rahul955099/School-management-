@@ -1,11 +1,11 @@
 import * as React from "react";
 import { Outlet } from "react-router";
-import { BrainCircuit, ChartLine, ShieldCheck, Sparkles } from "lucide-react";
-import { Logo } from "@/components/navigation/logo";
+import { CalendarCheck, ClipboardList, Wallet } from "lucide-react";
+import { Logo, LogoMark } from "@/components/navigation/logo";
 import { ThemeMenu } from "@/components/navigation/topbar";
 import { DemoModeIndicator } from "@/components/common/demo-mode-indicator";
 import { PageSkeleton } from "@/components/common/states";
-import { TAGLINE } from "@/constants";
+import { PRODUCT_NAME, TAGLINE } from "@/constants";
 import { SchoolIllustration } from "@/features/authentication/school-illustration";
 
 export function AuthLayout() {
@@ -16,17 +16,17 @@ export function AuthLayout() {
         <div className="absolute -right-24 -top-24 size-96 rounded-full bg-cyan-300/20 blur-3xl" aria-hidden />
         <div className="absolute -bottom-32 -left-20 size-96 rounded-full bg-fuchsia-400/20 blur-3xl" aria-hidden />
         <div className="relative flex items-center gap-2.5">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-white/15 backdrop-blur"><Sparkles className="size-5" /></span>
-          <span className="font-display text-lg font-extrabold tracking-tight">AI ACHARYA</span>
+          <LogoMark className="size-10 bg-none bg-white/15 shadow-none backdrop-blur" />
+          <span className="font-display text-lg font-extrabold tracking-tight">{PRODUCT_NAME}</span>
         </div>
         <div className="relative mt-auto max-w-lg">
           <SchoolIllustration className="mb-8 w-full max-w-md" />
-          <h2 className="font-display text-3xl font-bold leading-tight xl:text-4xl">Every learner seen.<br />Every decision informed.</h2>
-          <p className="mt-3 text-base text-white/80">{TAGLINE} for students, parents, teachers and school leaders.</p>
+          <h2 className="font-display text-3xl font-bold leading-tight xl:text-4xl">{TAGLINE}.</h2>
+          <p className="mt-3 text-base text-white/80">Admissions, attendance, timetables, fees, examinations and transport for students, parents, teachers, school staff and bus drivers.</p>
           <ul className="mt-6 grid gap-3 text-sm text-white/90 sm:grid-cols-3">
-            <li className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 backdrop-blur"><BrainCircuit className="size-4" /> Personalised AI</li>
-            <li className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 backdrop-blur"><ChartLine className="size-4" /> Live insights</li>
-            <li className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 backdrop-blur"><ShieldCheck className="size-4" /> Privacy first</li>
+            <li className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 backdrop-blur"><ClipboardList className="size-4 shrink-0" /> Admissions &amp; records</li>
+            <li className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 backdrop-blur"><CalendarCheck className="size-4 shrink-0" /> Attendance &amp; timetables</li>
+            <li className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 backdrop-blur"><Wallet className="size-4 shrink-0" /> Fees, exams &amp; results</li>
           </ul>
         </div>
       </aside>
@@ -45,7 +45,7 @@ export function AuthLayout() {
             </React.Suspense>
           </div>
         </div>
-        <p className="px-6 pb-5 text-center text-xs text-muted-foreground">© {new Date().getFullYear()} AI Acharya · Sample environment · <a className="underline-offset-2 hover:underline" href="mailto:support@aiacharya.example">Support</a></p>
+        <p className="px-6 pb-5 text-center text-xs text-muted-foreground">© {new Date().getFullYear()} {PRODUCT_NAME} · Sample environment · <a className="underline-offset-2 hover:underline" href="mailto:support@sms.example">Support</a></p>
       </main>
     </div>
   );

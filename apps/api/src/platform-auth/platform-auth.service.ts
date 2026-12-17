@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import type Redis from "ioredis";
 import { generateSecret, generateSync, generateURI } from "otplib";
 import { randomBytes } from "node:crypto";
-import { PLATFORM_PERMISSION_KEYS } from "@acharya/shared";
+import { PLATFORM_PERMISSION_KEYS } from "@sms/shared";
 import { AuditService } from "../audit/audit.service";
 import { ApiError, Errors } from "../common/errors";
 import type { RequestMeta } from "../common/request";
@@ -111,7 +111,7 @@ export class PlatformAuthService {
       result: {
         step: "enroll" as const,
         // Shown once, to set up an authenticator app (RFC 6238, SHA-1, 6 digits, 30 s).
-        otpauthUrl: generateURI({ secret: secret!, label: staff.email, issuer: "AI Acharya Platform" }),
+        otpauthUrl: generateURI({ secret: secret!, label: staff.email, issuer: "School Management System Platform" }),
         secret: secret!,
       },
     };
@@ -248,7 +248,7 @@ export class PlatformAuthService {
   result(session: IssuedPlatformSession) {
     const s = session.data;
     return {
-      user: { id: s.staffId, name: s.name, email: s.email, phone: "", role: "platform_super_admin" as const, schoolId: "platform", schoolName: "AI Acharya Platform" },
+      user: { id: s.staffId, name: s.name, email: s.email, phone: "", role: "platform_super_admin" as const, schoolId: "platform", schoolName: "School Management System Platform" },
       platformRole: s.platformRole,
       sessionId: session.hash.slice(0, 16),
       expiresAt: new Date(s.absoluteExpiresAt).toISOString(),

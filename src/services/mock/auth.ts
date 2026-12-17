@@ -29,7 +29,7 @@ interface MockAccount {
 }
 
 const mk = (role: Role, id: string, name: string, email: string, phone: string, extra: Partial<SessionUser> = {}): MockAccount => ({
-  user: { id, name, email, phone, role, schoolId: "sch_aais", schoolName: SCHOOL_NAME, ...extra },
+  user: { id, name, email, phone, role, schoolId: "sch_sps", schoolName: SCHOOL_NAME, ...extra },
   emails: [email.toLowerCase()],
   phone,
 });
@@ -38,31 +38,31 @@ const staffName = (role: string, fallback: string) => staff.find((s) => s.role =
 
 const ACCOUNTS: MockAccount[] = [
   // Platform operator: not attached to any school (schoolId "platform").
-  mk("platform_super_admin", "usr_platform", "Nandini Rao", "platform@aiacharya.app", "9000000011", { schoolId: "platform", schoolName: "AI Acharya Platform" }),
-  mk("student", "usr_student", "Aarav Sharma", "aarav.sharma@students.aiacharya.edu.in", "9123456780", { profileId: DEMO_IDS.student }),
+  mk("platform_super_admin", "usr_platform", "Nandini Rao", "platform@sms.example", "9000000011", { schoolId: "platform", schoolName: "School Management System Platform" }),
+  mk("student", "usr_student", "Aarav Sharma", "aarav.sharma@students.springdale.example", "9123456780", { profileId: DEMO_IDS.student }),
   mk("parent", "usr_parent", "Rajesh Sharma", "rajesh.sharma@example.com", "9876543210", { childIds: [DEMO_IDS.student, DEMO_IDS.sibling] }),
-  mk("teacher", "usr_teacher", "Priya Venkatesh", "priya.venkatesh@aiacharya.edu.in", "9849012345", { profileId: DEMO_IDS.teacher }),
-  mk("super_admin", "usr_super_admin", "Vikram Reddy", "superadmin@aiacharya.edu.in", "9000000001"),
-  mk("school_admin", "usr_school_admin", staffName("School Administrator", "Anjali Menon"), "admin@aiacharya.edu.in", "9000000002"),
-  mk("principal", "usr_principal", "Dr. Meenakshi Raghavan", "principal@aiacharya.edu.in", "9000000003"),
-  mk("vice_principal", "usr_vice_principal", staffName("Vice Principal", "Suresh Kulkarni"), "vp@aiacharya.edu.in", "9000000004"),
-  mk("accountant", "usr_accountant", staffName("Accountant", "Ramesh Gupta"), "accounts@aiacharya.edu.in", "9000000005"),
-  mk("hr_manager", "usr_hr_manager", staffName("HR Manager", "Lakshmi Iyer"), "hr@aiacharya.edu.in", "9000000006"),
-  mk("librarian", "usr_librarian", staffName("Librarian", "Usha Nair"), "library@aiacharya.edu.in", "9000000007"),
-  mk("transport_manager", "usr_transport_manager", staffName("Transport Manager", "Ganesh Naidu"), "transport@aiacharya.edu.in", "9000000008"),
-  mk("receptionist", "usr_receptionist", staffName("Receptionist", "Pooja Das"), "frontdesk@aiacharya.edu.in", "9000000009"),
+  mk("teacher", "usr_teacher", "Priya Venkatesh", "priya.venkatesh@springdale.example", "9849012345", { profileId: DEMO_IDS.teacher }),
+  mk("super_admin", "usr_super_admin", "Vikram Reddy", "superadmin@springdale.example", "9000000001"),
+  mk("school_admin", "usr_school_admin", staffName("School Administrator", "Anjali Menon"), "admin@springdale.example", "9000000002"),
+  mk("principal", "usr_principal", "Dr. Meenakshi Raghavan", "principal@springdale.example", "9000000003"),
+  mk("vice_principal", "usr_vice_principal", staffName("Vice Principal", "Suresh Kulkarni"), "vp@springdale.example", "9000000004"),
+  mk("accountant", "usr_accountant", staffName("Accountant", "Ramesh Gupta"), "accounts@springdale.example", "9000000005"),
+  mk("hr_manager", "usr_hr_manager", staffName("HR Manager", "Lakshmi Iyer"), "hr@springdale.example", "9000000006"),
+  mk("librarian", "usr_librarian", staffName("Librarian", "Usha Nair"), "library@springdale.example", "9000000007"),
+  mk("transport_manager", "usr_transport_manager", staffName("Transport Manager", "Ganesh Naidu"), "transport@springdale.example", "9000000008"),
+  mk("receptionist", "usr_receptionist", staffName("Receptionist", "Pooja Das"), "frontdesk@springdale.example", "9000000009"),
   // Linked to driver drv_3, who drives bus veh_3 on route rt_03.
-  mk("bus_driver", "usr_bus_driver", drivers[2]?.name ?? "Demo Driver", "driver@aiacharya.edu.in", "9000000010", { profileId: "drv_3" }),
+  mk("bus_driver", "usr_bus_driver", drivers[2]?.name ?? "Demo Driver", "driver@springdale.example", "9000000010", { profileId: "drv_3" }),
   // Deactivated account to demonstrate the account-status message.
-  { ...mk("receptionist", "usr_disabled", "Deactivated Demo User", "inactive@aiacharya.edu.in", "9000000098"), disabled: true },
+  { ...mk("receptionist", "usr_disabled", "Deactivated Demo User", "inactive@springdale.example", "9000000098"), disabled: true },
   // Pre-locked account to demonstrate the locked state.
-  { ...mk("teacher", "usr_locked", "Locked Demo Teacher", "locked@aiacharya.edu.in", "9000000099", { profileId: DEMO_IDS.teacher }), locked: true },
+  { ...mk("teacher", "usr_locked", "Locked Demo Teacher", "locked@springdale.example", "9000000099", { profileId: DEMO_IDS.teacher }), locked: true },
   // Phase 3 school-picker demo: one teacher in two schools (sign in as Teacher with Demo@1234).
   // Not in the demo-account list. The second school shows the same mock data.
   {
-    ...mk("teacher", "usr_multi_school", "Kavya Reddy", "multischool@aiacharya.edu.in", "9000000097", { profileId: DEMO_IDS.teacher }),
+    ...mk("teacher", "usr_multi_school", "Kavya Reddy", "multischool@springdale.example", "9000000097", { profileId: DEMO_IDS.teacher }),
     schools: [
-      { id: "sch_aais", name: SCHOOL_NAME },
+      { id: "sch_sps", name: SCHOOL_NAME },
       { id: "sch_gvps", name: "Green Valley Public School" },
     ],
   },

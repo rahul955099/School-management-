@@ -11,7 +11,7 @@ import { twoSchools } from "../helpers/fixture";
  * audit dump, checksums, restore to a scratch database, row counts, RLS, definer functions,
  * audit chains). Requires the local Docker stack (infra/docker).
  */
-const CONTAINER = process.env.ACHARYA_PG_CONTAINER ?? "acharya-postgres-1";
+const CONTAINER = process.env.PG_CONTAINER ?? "acharya-postgres-1";
 const SCRIPT = resolve(__dirname, "../../../../infra/scripts/backup-verify.sh");
 
 beforeAll(async () => {

@@ -3,7 +3,7 @@ import { ApiHeader, ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { Request } from "express";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
-import { email } from "@acharya/shared";
+import { email } from "@sms/shared";
 import { AuditService } from "../audit/audit.service";
 import { ApiError, Errors } from "../common/errors";
 import { metaOf } from "../common/request";

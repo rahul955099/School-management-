@@ -11,7 +11,7 @@ async function main() {
   const env = loadEnv();
   const app = await createApp(env);
   await app.listen(env.PORT);
-  logger.info({ port: env.PORT, swagger: env.swaggerEnabled ? "/api/docs" : "off" }, "AI Acharya API listening");
+  logger.info({ port: env.PORT, swagger: env.swaggerEnabled ? "/api/docs" : "off" }, "School Management System API listening");
 }
 
 main().catch((err: unknown) => {

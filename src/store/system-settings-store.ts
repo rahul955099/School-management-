@@ -53,6 +53,6 @@ export const useSystemSettings = create<State>()(
       settings: DEFAULT_SYSTEM_SETTINGS,
       save: (settings, by) => set({ settings, updatedAt: new Date().toISOString(), updatedBy: by }),
     }),
-    { name: "acharya-system-settings", storage: createJSONStorage(() => localStorage), version: 1 },
+    { name: "sms-system-settings", storage: createJSONStorage(() => localStorage), version: 1 },
   ),
 );

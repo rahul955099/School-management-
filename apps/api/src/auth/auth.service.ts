@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type Redis from "ioredis";
-import { ROLE_IDS, type RoleId } from "@acharya/shared";
+import { ROLE_IDS, type RoleId } from "@sms/shared";
 import { AuditService } from "../audit/audit.service";
 import { ApiError, Errors } from "../common/errors";
 import type { RequestMeta } from "../common/request";
@@ -271,7 +271,7 @@ export class AuthService {
         kind: "password_reset_otp",
         channel: channel === "SMS" ? "sms" : "email",
         to: id,
-        subject: "AI Acharya password reset code",
+        subject: "School Management System password reset code",
         body: `Your code is ${code}. It expires in 10 minutes. If you did not ask for it, ignore this message.`,
       });
     }
@@ -365,7 +365,7 @@ export class AuthService {
     if (inv.has_password) {
       const [row] = await this.db.runWithoutTenant((tx) => tx.$queryRaw<{ hashes: string[] | null }[]>`SELECT auth.password_hashes(${inv.user_id}::uuid) AS hashes`);
       if (!input.currentPassword || !(await this.passwords.verify(row?.hashes?.[0], input.currentPassword))) {
-        throw new ApiError(400, "INVALID_CREDENTIALS", "Enter the password of your existing AI Acharya account to accept.", { existingAccount: true });
+        throw new ApiError(400, "INVALID_CREDENTIALS", "Enter the password of your existing School Management System account to accept.", { existingAccount: true });
       }
     } else {
       if (!input.newPassword) throw Errors.validation("Choose a password.", { fields: [{ path: "newPassword", message: "Required" }] });

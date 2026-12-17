@@ -90,7 +90,7 @@ describe("role-based navigation", () => {
 
   it("student portal shows the student menu", () => {
     const nav = menuFor("student", "/student");
-    expect(nav.getByRole("link", { name: /AI Mock Tests/ })).toHaveAttribute("href", "/student/mock-tests");
+    expect(nav.getByRole("link", { name: /Practice Tests \(Demo\)/ })).toHaveAttribute("href", "/student/mock-tests");
     expect(nav.queryByRole("link", { name: /Fees/ })).not.toBeInTheDocument();
   });
 });

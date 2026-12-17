@@ -48,11 +48,11 @@ export async function createApp(env: Env): Promise<INestApplication> {
 
   if (env.swaggerEnabled) {
     const doc = new DocumentBuilder()
-      .setTitle("AI Acharya API")
+      .setTitle("School Management System API")
       .setDescription("Phase 3 foundation: authentication, platform administration, school onboarding. Cookie sessions + X-CSRF-Token.")
       .setVersion("0.1.0")
-      .addCookieAuth("__Host-acharya_sid", { type: "apiKey", in: "cookie" }, "school-session")
-      .addCookieAuth("__Host-acharya_psid", { type: "apiKey", in: "cookie" }, "platform-session")
+      .addCookieAuth("__Host-sms_sid", { type: "apiKey", in: "cookie" }, "school-session")
+      .addCookieAuth("__Host-sms_psid", { type: "apiKey", in: "cookie" }, "platform-session")
       .build();
     SwaggerModule.setup("api/docs", app, () => SwaggerModule.createDocument(app, doc));
   }

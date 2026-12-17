@@ -252,7 +252,7 @@ export class PlatformService {
       kind: "platform_invitation",
       channel: "email",
       to: input.email,
-      subject: "You have been invited to the AI Acharya platform team",
+      subject: "You have been invited to the School Management System platform team",
       body: `Set your password within 72 hours with this one-time token: ${token}`,
     });
     return toPlatformUser(staff);

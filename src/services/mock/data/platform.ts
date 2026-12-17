@@ -105,9 +105,9 @@ function makeSchool(i: number, [name, board, city, state]: (typeof SCHOOL_DEF)[n
 export const schools: School[] = [
   {
     // The demo school used by every school portal in this build.
-    id: "sch_aais", name: SCHOOL_NAME, code: "AAIS-HYD-01", board: "CBSE", city: "Hyderabad", state: "Telangana", status: "Active",
+    id: "sch_sps", name: SCHOOL_NAME, code: "SPS-HYD-01", board: "CBSE", city: "Hyderabad", state: "Telangana", status: "Active",
     registeredOn: daysFromToday(-620), lastActiveAt: atTime(0, "08:05"),
-    admin: { name: "Vikram Reddy", email: "superadmin@aiacharya.edu.in", phone: "9000000001" },
+    admin: { name: "Vikram Reddy", email: "superadmin@springdale.example", phone: "9000000001" },
     counts: { students: students.length + 1050, teachers: 96, staff: 58, parents: Math.round((students.length + 1050) * 1.6) },
     subscription: { planId: "premium", status: "Active", billingCycle: "Annual", startedOn: daysFromToday(-180), renewsOn: daysFromToday(185), amount: 320000, autoRenew: true },
     config: { academicYear: "2026-27", modules: MODULES, branches: 3, languages: ["English", "Telugu", "Hindi"], smsEnabled: true, aiEnabled: true, dataRegion: "India (Mumbai)" },
@@ -139,13 +139,13 @@ export const registrations: SchoolRegistration[] = REG_DEF.map(([schoolName, boa
 }));
 
 export const platformUsers: PlatformUser[] = [
-  { id: "pu_1", name: "Nandini Rao", email: "platform@aiacharya.app", role: "Platform Super Admin", status: "Active", lastLogin: atTime(0, "08:30"), twoFactor: true },
-  { id: "pu_2", name: "Karthik Subramanian", email: "karthik@aiacharya.app", role: "Support Agent", status: "Active", lastLogin: atTime(0, "09:12"), twoFactor: true },
-  { id: "pu_3", name: "Ayesha Siddiqui", email: "ayesha@aiacharya.app", role: "Support Agent", status: "Active", lastLogin: atTime(-1, "17:40"), twoFactor: false },
-  { id: "pu_4", name: "Rohan Mehta", email: "rohan@aiacharya.app", role: "Billing Manager", status: "Active", lastLogin: atTime(-2, "11:05"), twoFactor: true },
-  { id: "pu_5", name: "Divya Pillai", email: "divya@aiacharya.app", role: "Onboarding Specialist", status: "Active", lastLogin: atTime(0, "07:58"), twoFactor: true },
-  { id: "pu_6", name: "Imran Sheikh", email: "imran@aiacharya.app", role: "Support Agent", status: "Invited", twoFactor: false },
-  { id: "pu_7", name: "Shreya Ghosh", email: "shreya@aiacharya.app", role: "Billing Manager", status: "Inactive", lastLogin: atTime(-64, "10:00"), twoFactor: true },
+  { id: "pu_1", name: "Nandini Rao", email: "platform@sms.example", role: "Platform Super Admin", status: "Active", lastLogin: atTime(0, "08:30"), twoFactor: true },
+  { id: "pu_2", name: "Karthik Subramanian", email: "karthik@sms.example", role: "Support Agent", status: "Active", lastLogin: atTime(0, "09:12"), twoFactor: true },
+  { id: "pu_3", name: "Ayesha Siddiqui", email: "ayesha@sms.example", role: "Support Agent", status: "Active", lastLogin: atTime(-1, "17:40"), twoFactor: false },
+  { id: "pu_4", name: "Rohan Mehta", email: "rohan@sms.example", role: "Billing Manager", status: "Active", lastLogin: atTime(-2, "11:05"), twoFactor: true },
+  { id: "pu_5", name: "Divya Pillai", email: "divya@sms.example", role: "Onboarding Specialist", status: "Active", lastLogin: atTime(0, "07:58"), twoFactor: true },
+  { id: "pu_6", name: "Imran Sheikh", email: "imran@sms.example", role: "Support Agent", status: "Invited", twoFactor: false },
+  { id: "pu_7", name: "Shreya Ghosh", email: "shreya@sms.example", role: "Billing Manager", status: "Inactive", lastLogin: atTime(-64, "10:00"), twoFactor: true },
 ];
 
 const TICKETS: [string, SupportTicket["category"], SupportTicket["priority"], SupportTicket["status"]][] = [
@@ -184,7 +184,7 @@ export const platformAudit: AuditLog[] = [
 ];
 
 export const platformSettings: PlatformSettings = {
-  platformName: "AI Acharya", supportEmail: "support@aiacharya.example", supportPhone: "18004190000", defaultTrialDays: 30, gracePeriodDays: 15,
+  platformName: "School Management System", supportEmail: "support@sms.example", supportPhone: "18004190000", defaultTrialDays: 30, gracePeriodDays: 15,
   renewalReminderDays: [30, 14, 7, 1], allowSelfRegistration: true, requireManualApproval: true, maintenanceMode: false, dataRegion: "India (Mumbai)",
 };
 

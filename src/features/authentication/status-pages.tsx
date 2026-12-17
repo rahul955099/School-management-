@@ -23,7 +23,7 @@ export function AccountLockedPage() {
       </div>
       <div className="mt-6 grid gap-2 sm:grid-cols-2">
         <Button asChild variant="gradient" size="lg"><Link to="/forgot-password">Reset password</Link></Button>
-        <Button asChild variant="outline" size="lg"><a href="mailto:support@aiacharya.example?subject=Account%20locked">Contact support</a></Button>
+        <Button asChild variant="outline" size="lg"><a href="mailto:support@sms.example?subject=Account%20locked">Contact support</a></Button>
       </div>
       <Link to="/login" className="mt-6 block text-center text-sm text-muted-foreground hover:text-foreground">Back to sign in</Link>
     </>
@@ -79,7 +79,7 @@ export function LogoutPage() {
             <p className="text-sm text-muted-foreground">{ROLES[session.user.role].label} · {session.user.email}</p>
           </div>
         </div>
-        <h1 className="mt-6 font-display text-xl font-bold">Sign out of AI Acharya?</h1>
+        <h1 className="mt-6 font-display text-xl font-bold">Sign out of School Management System?</h1>
         <p className="mt-2 text-sm text-muted-foreground">You'll be signed out on this device. Any unsaved changes will be lost.</p>
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => navigate(-1)} disabled={busy}>Cancel</Button>

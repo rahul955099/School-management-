@@ -293,7 +293,7 @@ function QuestionBank({ subjects }: { subjects: string[] }) {
       <QueryBoundary query={query}>
         {(list) => {
           const shown = list.filter((x) => (diff === "all" || x.difficulty === diff) && (!q || `${x.text} ${x.chapter}`.toLowerCase().includes(q.toLowerCase())));
-          return shown.length === 0 ? <Card><EmptyState icon={Database} title="No questions found" description="Add questions manually or generate drafts with the AI teaching assistant." /></Card> : (
+          return shown.length === 0 ? <Card><EmptyState icon={Database} title="No questions found" description="Add questions manually or generate drafts with the teaching assistant (demo)." /></Card> : (
             <div className="space-y-3">
               {shown.map((x: QuestionBankItem) => (
                 <Card key={x.id} className="p-4">

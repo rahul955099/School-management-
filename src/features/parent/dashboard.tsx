@@ -67,7 +67,7 @@ function Dashboard({ childId }: { childId: string }) {
                 </CardContent>
               </Card>
               <Card className="border-primary/25">
-                <CardHeaderRow title={<span className="flex items-center gap-2"><Sparkles className="size-4 text-primary" /> AI insights</span>} description="Suggestions to support learning at home" />
+                <CardHeaderRow title={<span className="flex items-center gap-2"><Sparkles className="size-4 text-primary" /> Suggestions (demo)</span>} description="Suggestions to support learning at home" />
                 <CardContent className="space-y-3">
                   {d.recommendations.slice(0, 3).map((r) => (
                     <div key={r.id} className="rounded-lg border p-3">
@@ -79,7 +79,7 @@ function Dashboard({ childId }: { childId: string }) {
                     <p className="flex items-center gap-1.5 font-medium text-foreground"><Info className="size-3.5" /> Estimated next-term range: {d.performance.prediction.expectedRange[0]}–{d.performance.prediction.expectedRange[1]}%</p>
                     <p className="mt-1">This is an estimate based on recent trends ({Math.round(d.performance.prediction.confidence * 100)}% confidence), not a prediction of your child's ability. Please discuss it with the class teacher.</p>
                   </div>
-                  <Button asChild variant="outline" size="sm" className="w-full"><Link to="/parent/ai-assistant"><Sparkles /> Ask the AI assistant</Link></Button>
+                  <Button asChild variant="outline" size="sm" className="w-full"><Link to="/parent/ai-assistant"><Sparkles /> Ask the assistant (demo)</Link></Button>
                 </CardContent>
               </Card>
             </div>

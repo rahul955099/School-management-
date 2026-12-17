@@ -4,10 +4,10 @@ import type { Realm } from "./types";
 
 /**
  * Host-only cookies (`__Host-` prefix: Secure, Path=/, no Domain), one per portal, so the
- * school portal (app.aiacharya.com) and the platform console (platform.aiacharya.com) never
+ * school portal (app.sms.example) and the platform console (platform.sms.example) never
  * share a session. HttpOnly: page scripts can never read the session id.
  */
-export const SESSION_COOKIE: Record<Realm, string> = { school: "__Host-acharya_sid", platform: "__Host-acharya_psid" };
+export const SESSION_COOKIE: Record<Realm, string> = { school: "__Host-sms_sid", platform: "__Host-sms_psid" };
 /** Readable by the web app (src/services/api/http.ts) and echoed in X-CSRF-Token. */
 export const CSRF_COOKIE = "XSRF-TOKEN";
 export const CSRF_HEADER = "x-csrf-token";

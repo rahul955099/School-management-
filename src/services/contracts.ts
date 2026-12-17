@@ -269,7 +269,7 @@ export interface QuestionBankItem {
   text: string;
   options?: string[];
   answer?: string;
-  source: "Teacher" | "AI draft (reviewed)";
+  source: "Teacher" | "Assistant draft (reviewed)";
 }
 export interface ExamService {
   list(filter?: { classIds?: ID[]; classId?: ID }): Promise<Exam[]>;

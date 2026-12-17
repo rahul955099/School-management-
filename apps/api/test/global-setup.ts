@@ -24,7 +24,7 @@ export default async function setup() {
     await su.end();
   }
   execSync("npx prisma migrate deploy", { stdio: "pipe", env: { ...process.env, PRISMA_MIGRATE_URL: process.env.TEST_DATABASE_MIGRATOR_URL } });
-  const db = createDb(process.env.TEST_DATABASE_MIGRATOR_URL!, "acharya-test-seed");
+  const db = createDb(process.env.TEST_DATABASE_MIGRATOR_URL!, "sms-test-seed");
   await seedReference(db);
   await db.$disconnect();
   const redis = new Redis(process.env.TEST_REDIS_URL!);

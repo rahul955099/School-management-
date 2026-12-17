@@ -65,11 +65,11 @@ td{padding:7px 8px;border-bottom:1px solid #e2e8f0}
 tr:nth-child(even) td{background:#fafaff}
 footer{margin-top:24px;font-size:10px;color:#94a3b8}
 </style></head><body>
-<header><div><div style="font-weight:800;color:#4f46e5">AI ACHARYA</div><h1>${esc(title)}</h1>${subtitle ? `<small>${esc(subtitle)}</small>` : ""}</div>
+<header><div><div style="font-weight:800;color:#4f46e5">SPRINGDALE PUBLIC SCHOOL</div><h1>${esc(title)}</h1>${subtitle ? `<small>${esc(subtitle)}</small>` : ""}</div>
 <small>Generated ${new Date().toLocaleString("en-IN")}</small></header>
 <table><thead><tr>${columns.map((c) => `<th>${esc(c.header)}</th>`).join("")}</tr></thead>
 <tbody>${rows.map((r) => `<tr>${columns.map((c) => `<td>${esc(c.value(r))}</td>`).join("")}</tr>`).join("")}</tbody></table>
-<footer>AI Acharya International School · Sample data for development use only</footer>
+<footer>School Management System · Sample data for development use only</footer>
 <script>window.onload=()=>setTimeout(()=>window.print(),300)</script></body></html>`;
   const w = window.open("", "_blank", "noopener=no,width=1000,height=800");
   if (!w) return false;

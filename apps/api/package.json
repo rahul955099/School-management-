@@ -1,8 +1,8 @@
 {
-  "name": "@acharya/api",
+  "name": "@sms/api",
   "version": "0.1.0",
   "private": true,
-  "description": "AI Acharya API (NestJS, PostgreSQL with row-level security, Redis sessions). Phase 3 foundation.",
+  "description": "School Management System API (NestJS, PostgreSQL with row-level security, Redis sessions). Phase 3 foundation.",
   "license": "UNLICENSED",
   "type": "commonjs",
   "engines": {

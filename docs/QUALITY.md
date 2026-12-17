@@ -1,6 +1,6 @@
 # Quality foundation (Phase 1 — foundation hardening; extended in Phase 2)
 
-How AI Acharya's frontend is linted, formatted, tested and checked for accessibility, plus the
+How School Management System's frontend is linted, formatted, tested and checked for accessibility, plus the
 contracts prepared for the backend. Read this before adding a feature or a test.
 
 ## Commands

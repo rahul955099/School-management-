@@ -11,7 +11,7 @@ export default defineConfig({
   // SWC keeps decorator metadata, which Nest's dependency injection needs.
   plugins: [swc.vite({ module: { type: "es6" } })],
   resolve: {
-    alias: { "@acharya/shared": fileURLToPath(new URL("../../src/shared/index.ts", import.meta.url)) },
+    alias: { "@sms/shared": fileURLToPath(new URL("../../src/shared/index.ts", import.meta.url)) },
   },
   test: {
     environment: "node",

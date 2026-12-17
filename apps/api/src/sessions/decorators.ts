@@ -3,10 +3,10 @@ import type { Request } from "express";
 import { tenantContext, type TenantContext } from "../database/tenant-context";
 import type { LoadedSession, PlatformSession, Realm as RealmName, SchoolSession } from "./types";
 
-export const REALM_KEY = "acharya:realm";
-export const PUBLIC_KEY = "acharya:public";
-export const STAGES_KEY = "acharya:stages";
-export const PERMISSIONS_KEY = "acharya:permissions";
+export const REALM_KEY = "sms:realm";
+export const PUBLIC_KEY = "sms:public";
+export const STAGES_KEY = "sms:stages";
+export const PERMISSIONS_KEY = "sms:permissions";
 
 /** Which session cookie and which origin allow-list a controller uses. Required on every controller. */
 export const Realm = (realm: RealmName | "public") => SetMetadata(REALM_KEY, realm);

@@ -7,7 +7,7 @@ const OPTIONS = { type: argon2.argon2id, memoryCost: 19_456, timeCost: 2, parall
 @Injectable()
 export class PasswordService {
   /** Compared against when the account does not exist, so response time does not reveal it. */
-  private dummyHash: Promise<string> = argon2.hash("acharya-dummy-password-for-timing", OPTIONS);
+  private dummyHash: Promise<string> = argon2.hash("sms-dummy-password-for-timing", OPTIONS);
 
   hash(password: string): Promise<string> {
     return argon2.hash(password, OPTIONS);

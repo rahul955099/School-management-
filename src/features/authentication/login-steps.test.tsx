@@ -84,7 +84,7 @@ describe("login page with the school picker (mock mode)", () => {
       { route: "/login" },
     );
     await userEvent.click(screen.getByRole("radio", { name: /Teacher/ }));
-    await userEvent.type(screen.getByLabelText(/Email address/), "multischool@aiacharya.edu.in");
+    await userEvent.type(screen.getByLabelText(/Email address/), "multischool@springdale.example");
     await userEvent.type(screen.getByLabelText(/^Password/), "Demo@1234");
     await userEvent.click(screen.getByRole("button", { name: /Sign in as Teacher/ }));
     expect(await screen.findByRole("heading", { name: "Choose a school" }, { timeout: 4000 })).toBeInTheDocument();

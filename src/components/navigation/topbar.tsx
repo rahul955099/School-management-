@@ -70,7 +70,7 @@ export function LogoutDialog({ open, onOpenChange }: { open: boolean; onOpenChan
         <div className="flex gap-4">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><LogOut className="size-5" /></span>
           <div>
-            <AlertDialogTitle>Sign out of AI Acharya?</AlertDialogTitle>
+            <AlertDialogTitle>Sign out of School Management System?</AlertDialogTitle>
             <AlertDialogDescription>You'll need to sign in again to access your portal. Unsaved changes on this page will be lost.</AlertDialogDescription>
           </div>
         </div>

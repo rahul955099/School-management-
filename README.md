@@ -1,6 +1,10 @@
-# AI Acharya — AI-Powered School Management & Learning Platform (Frontend, Phase 2)
+# School Management System
 
-A frontend-only multi-school ERP covering six portals: Student, Parent, Teacher, Admin, Platform and Driver. The Admin portal serves 9 school staff roles (including the School Owner / Super Admin). The Platform portal serves the Platform Super Admin, who runs the SaaS across schools, and the Driver portal serves bus drivers: 14 roles in all. It includes a role-aware AI assistant in the four school portals.
+Run your whole school from one place. Sample school: **Springdale Public School** (fictional).
+
+> Renamed from "AI Acharya" on 2026-12-16. See [docs/REBRAND.md](docs/REBRAND.md) for what changed, what was kept and why existing sign-ins end once.
+
+A frontend-only multi-school ERP covering six portals: Student, Parent, Teacher, Admin, Platform and Driver. The Admin portal serves 9 school staff roles (including the School Owner / Super Admin). The Platform portal serves the Platform Super Admin, who runs the SaaS across schools, and the Driver portal serves bus drivers: 14 roles in all, shown in the interface as six role families: Student, Parent, Teacher, School Staff, Bus Driver and Platform Admin. The four school portals include a role-aware **Assistant (Demo)**: its answers are pre-written samples, and no AI model is connected.
 
 Phase 1 runs entirely in the browser against **mock services**. Every screen, form and button works against seeded Indian sample data (₹ INR, +91 mobiles), and real HTTP implementations are wired to the same interfaces, ready for the Phase 2 backend.
 
@@ -40,24 +44,24 @@ Open **"Development only: demo accounts"** on the sign-in page and click an acco
 
 | Role | Sign-in |
 |---|---|
-| Student | aarav.sharma@students.aiacharya.edu.in |
+| Student | aarav.sharma@students.springdale.example |
 | Parent / Guardian | rajesh.sharma@example.com (two children) |
-| Teacher | priya.venkatesh@aiacharya.edu.in |
-| Platform Super Admin | platform@aiacharya.app (all schools; no student records) |
-| School Owner / Super Admin | superadmin@aiacharya.edu.in |
-| School Administrator | admin@aiacharya.edu.in |
-| Principal / Vice Principal | principal@ / vp@aiacharya.edu.in |
-| Accountant | accounts@aiacharya.edu.in |
-| HR Manager | hr@aiacharya.edu.in |
-| Librarian | library@aiacharya.edu.in |
-| Transport Manager | transport@aiacharya.edu.in |
-| Receptionist | frontdesk@aiacharya.edu.in |
-| Bus Driver | driver@aiacharya.edu.in (bus 3, route R3) |
+| Teacher | priya.venkatesh@springdale.example |
+| Platform Super Admin | platform@sms.example (all schools; no student records) |
+| School Owner / Super Admin | superadmin@springdale.example |
+| School Administrator | admin@springdale.example |
+| Principal / Vice Principal | principal@ / vp@springdale.example |
+| Accountant | accounts@springdale.example |
+| HR Manager | hr@springdale.example |
+| Librarian | library@springdale.example |
+| Transport Manager | transport@springdale.example |
+| Receptionist | frontdesk@springdale.example |
+| Bus Driver | driver@springdale.example (bus 3, route R3) |
 
 - **Password:** every demo account uses the password `Demo@1234`.
 - **One-time code:** the password-reset OTP is `123456`.
-- **Locked account:** `locked@aiacharya.edu.in` demonstrates the locked-account flow.
-- **Deactivated account:** `inactive@aiacharya.edu.in` (choose School staff → Receptionist) shows the account-deactivated message.
+- **Locked account:** `locked@springdale.example` demonstrates the locked-account flow.
+- **Deactivated account:** `inactive@springdale.example` (choose School staff → Receptionist) shows the account-deactivated message.
 - **Driver identity check:** face verification is simulated (no camera is opened). The one-time code alternative is `123456`.
 - **Lockout:** five wrong passwords also lock any account.
 
@@ -73,11 +77,11 @@ Each admin role sees only the modules and actions its permissions allow. Use the
 | Area | Screens |
 |---|---|
 | Authentication | Sign in by email or mobile, forgot password, OTP verification, reset/create password with strength rules, password changed, account locked, session expired, unauthorised (403) and not found (404) |
-| Student | Dashboard, timetable (daily and weekly), assignments (upload and history), subjects and materials, AI mock tests (setup, timed test, analysis, review), achievements and certificates, AI study assistant |
+| Student | Dashboard, timetable (daily and weekly), assignments (upload and history), subjects and materials, practice tests (demo; setup, timed test, analysis, review), achievements and certificates, Study Assistant (Demo) |
 | Parent | Child switcher, dashboard, attendance calendar, performance and report card, assignments, exams and events (.ics export), health card, fees (invoices, receipts, mock payment), messages and meetings |
-| Teacher | Dashboard, classes and class detail, students, attendance register (unsaved-change guard), assignments and grading, exams (marks entry, publish, question bank), performance analytics, calendar and leave, AI teaching assistant (draft → review → use) |
-| Admin | Dashboard and AI insights, school profile, admissions pipeline, students (promote, transfer, alumni), teachers and staff (leave, payroll), academic setup, timetable editor with clash detection, attendance, examinations and results, fees, finance, transport, library, inventory, communication (broadcast, emergency, notices, templates), users and permissions (audit trail), reports, settings |
-| Shared | Global search (Ctrl+K), notification center and preferences, messages, notices, profile/security/privacy settings, light/dark/system theme, floating AI assistant |
+| Teacher | Dashboard, classes and class detail, students, attendance register (unsaved-change guard), assignments and grading, exams (marks entry, publish, question bank), performance analytics, calendar and leave, Teaching Assistant (Demo) (draft → review → use) |
+| Admin | Dashboard and Insights Assistant (Demo), school profile, admissions pipeline, students (promote, transfer, alumni), teachers and staff (leave, payroll), academic setup, timetable editor with clash detection, attendance, examinations and results, fees, finance, transport, library, inventory, communication (broadcast, emergency, notices, templates), users and permissions (audit trail), reports, settings |
+| Shared | Global search (Ctrl+K), notification center and preferences, messages, notices, profile/security/privacy settings, light/dark/system theme, floating Assistant (Demo) |
 
 Tables support search, filters, sorting, pagination, row selection and export to CSV, Excel or a print-ready PDF.
 
@@ -120,12 +124,12 @@ Moving to the real backend means setting `VITE_USE_MOCK_API=false` and `VITE_API
   - per-student data scoping (a parent sees only their own children, a teacher only their own classes);
   - rate limiting, account lockout and audit logging.
 
-## AI safeguards
+## Assistant (Demo) safeguards
 
 - The assistant is role-scoped. Mock answers use only data the signed-in user can see, and each answer cites its sources.
 - Predictions (grades, revenue forecasts, at-risk students) are labelled **estimates**. The assistant never takes automatic decisions about a child.
-- Teacher AI tools produce **drafts**. Copy and download stay disabled until the teacher ticks "I have reviewed this". The admin setting requiring teacher review cannot be switched off.
-- All AI replies in Phase 1 are mock responses. No AI provider is called from the browser.
+- Teacher assistant tools produce **drafts**. Copy and download stay disabled until the teacher ticks "I have reviewed this". The admin setting requiring teacher review cannot be switched off.
+- All assistant replies are mock responses, labelled "Demo" in the interface. No AI provider is called, and none must be presented as production AI until a real, server-side provider exists.
 
 ## Known limitations (Phases 1–2)
 

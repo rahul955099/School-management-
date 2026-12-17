@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * AI Acharya design tokens.
+ * School Management System design tokens.
  * Colours are OKLCH so light and dark themes keep perceptual balance.
  * Components reference semantic tokens (primary, muted, card…) — never raw palette values.
  */

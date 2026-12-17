@@ -38,7 +38,7 @@ test("driver dashboard shows the bus, route, trip status and emergency contacts"
   await expect(page.getByText("Before you start")).toBeVisible();
   for (const label of ["Students on route", "Picked up", "On board now", "Dropped off"]) await expect(page.getByText(label, { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: /Transport Manager/ })).toHaveAttribute("href", /^tel:/);
-  await expect(page.getByRole("button", { name: "Open AI Acharya assistant" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Open assistant (demo)" })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

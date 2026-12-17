@@ -81,14 +81,14 @@ export default function TeacherDashboard() {
                 </CardContent>
               </Card>
               <Card className="border-primary/25">
-                <CardHeaderRow title={<span className="flex items-center gap-2"><Sparkles className="size-4 text-primary" /> AI teaching tools</span>} description="Drafts you review before use" />
+                <CardHeaderRow title={<span className="flex items-center gap-2"><Sparkles className="size-4 text-primary" /> Teaching assistant (demo)</span>} description="Drafts you review before use" />
                 <CardContent className="grid grid-cols-2 gap-2">
                   {QUICK_TOOLS.map((t) => (
                     <Button key={t.tool} variant="outline" className="h-auto flex-col gap-1.5 py-4" onClick={() => navigate(`/teacher/ai-assistant?tool=${t.tool}`)}>
                       <t.icon className="size-5 text-primary" /> <span className="text-xs">{t.label}</span>
                     </Button>
                   ))}
-                  <p className="col-span-2 mt-1 text-xs text-muted-foreground">All AI output is a draft and must be reviewed by you before it is shared with students or parents.</p>
+                  <p className="col-span-2 mt-1 text-xs text-muted-foreground">All assistant output is a demo draft and must be reviewed by you before it is shared with students or parents.</p>
                 </CardContent>
               </Card>
             </div>
@@ -99,7 +99,7 @@ export default function TeacherDashboard() {
                 <CardContent><BarCompare data={d.classPerformance} xKey="className" series={[{ key: "average", label: "Avg. score %" }, { key: "attendance", label: "Attendance %" }]} yDomain={[0, 100]} formatter={(v) => `${v}%`} height={250} label="Class performance" /></CardContent>
               </Card>
               <Card>
-                <CardHeaderRow title={<span className="flex items-center gap-2"><TriangleAlert className="size-4 text-warning" /> Students who may need support</span>} description="AI-flagged from recent scores & attendance — please review" action={<Button asChild variant="ghost" size="sm"><Link to="/teacher/performance">All <ArrowRight /></Link></Button>} />
+                <CardHeaderRow title={<span className="flex items-center gap-2"><TriangleAlert className="size-4 text-warning" /> Students who may need support</span>} description="Flagged from recent scores & attendance — please review" action={<Button asChild variant="ghost" size="sm"><Link to="/teacher/performance">All <ArrowRight /></Link></Button>} />
                 <CardContent>
                   {d.weakStudents.length === 0 ? <EmptyState icon={Users} title="No students flagged" /> : (
                     <ul className="divide-y">

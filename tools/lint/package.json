@@ -1,5 +1,5 @@
 {
-  "name": "@ai-acharya/lint-tooling",
+  "name": "@sms/lint-tooling",
   "private": true,
   "description": "Isolated ESLint toolchain. typescript-eslint cannot parse with TypeScript 7 (no JS API), so linting uses its own TypeScript 6.0 here while the app keeps TypeScript 7 for type checking and builds.",
   "type": "module",

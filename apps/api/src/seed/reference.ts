@@ -1,4 +1,4 @@
-import { DEFAULT_ROLE_PERMISSIONS, PERMISSION_CATALOGUE, ROLE_TEMPLATE_INFO } from "@acharya/shared";
+import { DEFAULT_ROLE_PERMISSIONS, PERMISSION_CATALOGUE, ROLE_TEMPLATE_INFO } from "@sms/shared";
 import type { Db } from "../database/clients";
 
 /**
@@ -75,8 +75,8 @@ export async function seedReference(db: Db): Promise<void> {
     update: {},
     create: {
       id: 1,
-      platformName: "AI Acharya",
-      supportEmail: "support@aiacharya.example", // placeholder: set the real address in Platform settings
+      platformName: "School Management System",
+      supportEmail: "support@sms.example", // placeholder: set the real address in Platform settings
       supportPhone: "+911800419000", // placeholder
       defaultTrialDays: 30,
       gracePeriodDays: 15,

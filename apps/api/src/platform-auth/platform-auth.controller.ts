@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, Inject, Post, Req, Res } from "@nestjs
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { email, newPassword } from "@acharya/shared";
+import { email, newPassword } from "@sms/shared";
 import { metaOf } from "../common/request";
 import { ApiZodBody, zodBody } from "../common/zod";
 import { ENV, type Env } from "../config/env";

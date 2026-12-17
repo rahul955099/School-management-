@@ -17,7 +17,7 @@ import type { AttendanceRecord, AttendanceStatus, Student } from "@/types";
 import { ChildTabs, WithChild } from "./helpers";
 
 export const ATTENDANCE_CELL: Record<AttendanceStatus, string> = {
-  Present: "bg-success/15 text-success",
+  Present: "bg-success/15 text-[color-mix(in_oklch,var(--success)_80%,var(--foreground))]",
   Absent: "bg-destructive/15 text-destructive",
   Late: "bg-warning/20 text-[color-mix(in_oklch,var(--warning)_55%,var(--foreground))]",
   "Half Day": "bg-cyan/15 text-[color-mix(in_oklch,var(--cyan)_70%,var(--foreground))]",
