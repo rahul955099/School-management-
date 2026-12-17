@@ -98,7 +98,7 @@ function SecurityTab() {
   const [twoFactor, setTwoFactor] = React.useState(false);
   const [sessions, setSessions] = React.useState([
     { id: "s1", device: "Chrome on Windows", location: "Hyderabad, IN", current: true, icon: Laptop, last: "Active now" },
-    { id: "s2", device: "AI Acharya app on Android", location: "Hyderabad, IN", current: false, icon: Smartphone, last: "2 hours ago" },
+    { id: "s2", device: "School Management System app on Android", location: "Hyderabad, IN", current: false, icon: Smartphone, last: "2 hours ago" },
     { id: "s3", device: "Safari on iPad", location: "Secunderabad, IN", current: false, icon: Monitor, last: "3 days ago" },
   ]);
   const { register, handleSubmit, watch, formState, reset, setError } = useForm<{ current: string; password: string; confirmPassword: string }>({ resolver: zodResolver(pwSchema as never) as never, defaultValues: { current: "", password: "", confirmPassword: "" }, mode: "onTouched" });
@@ -158,7 +158,7 @@ function PrivacyTab() {
   const [prefs, setPrefs] = React.useState({ directory: true, aiPersonalisation: true, analytics: true, photo: false });
   const items: { k: keyof typeof prefs; title: string; desc: string }[] = [
     { k: "directory", title: "Show my profile in the school directory", desc: "Teachers and classmates can see your name and class." },
-    { k: "aiPersonalisation", title: "Personalised AI recommendations", desc: "Allow AI Acharya to use your academic records to tailor study suggestions. Your data never leaves the school's tenant." },
+    { k: "aiPersonalisation", title: "Personalised suggestions (demo)", desc: "Allow the demo assistant to use your academic records to tailor study suggestions. Your data never leaves the school's tenant." },
     { k: "analytics", title: "Anonymous usage analytics", desc: "Help improve the product with anonymised usage data." },
     { k: "photo", title: "Use my photo in school publications", desc: "Newsletters, website and social media (requires guardian consent for minors)." },
   ];
@@ -179,10 +179,10 @@ function PrivacyTab() {
         <CardHeaderRow title="Your data" description="Download a copy of your account information." />
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">The export includes your profile, preferences and role. Academic records are issued by the school office on request.</p>
-          <Button variant="outline" onClick={() => { downloadTextFile(`ai-acharya-my-data-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ profile: { name: user.name, email: user.email, phone: user.phone, role: user.role }, privacy: prefs, exportedAt: new Date().toISOString(), note: "Development sample data" }, null, 2), "application/json"); toast.success("Your data export has been downloaded"); }}>
+          <Button variant="outline" onClick={() => { downloadTextFile(`sms-my-data-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ profile: { name: user.name, email: user.email, phone: user.phone, role: user.role }, privacy: prefs, exportedAt: new Date().toISOString(), note: "Development sample data" }, null, 2), "application/json"); toast.success("Your data export has been downloaded"); }}>
             <Download /> Download my data (JSON)
           </Button>
-          <div className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground"><EyeOff className="mb-1 size-4" /> AI Acharya never shares your personal information with other families or schools.</div>
+          <div className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground"><EyeOff className="mb-1 size-4" /> School Management System never shares your personal information with other families or schools.</div>
         </CardContent>
       </Card>
     </div>
@@ -194,7 +194,7 @@ export function AppearanceCard() {
   const opts: { v: Theme; label: string; icon: typeof Sun }[] = [{ v: "light", label: "Light", icon: Sun }, { v: "dark", label: "Dark", icon: Moon }, { v: "system", label: "System", icon: Monitor }];
   return (
     <Card>
-      <CardHeaderRow title="Appearance & language" description="Personalise how AI Acharya looks on this device." />
+      <CardHeaderRow title="Appearance & language" description="Personalise how School Management System looks on this device." />
       <CardContent className="space-y-6">
         <div>
           <p className="mb-2 text-sm font-medium">Theme</p>

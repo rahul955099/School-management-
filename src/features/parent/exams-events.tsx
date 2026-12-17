@@ -31,8 +31,8 @@ const icsEscape = (s: string) => s.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/
 export function addToCalendar(item: { id: string; title: string; date: string; time?: string; durationMins?: number; description?: string; location?: string }) {
   const start = icsDate(item.date, item.time);
   const lines = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AI Acharya//School Calendar//EN", "BEGIN:VEVENT",
-    `UID:${item.id}@aiacharya.edu.in`, `DTSTAMP:${format(new Date(), "yyyyMMdd'T'HHmmss")}`,
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//School Management System//School Calendar//EN", "BEGIN:VEVENT",
+    `UID:${item.id}@springdale.example`, `DTSTAMP:${format(new Date(), "yyyyMMdd'T'HHmmss")}`,
     item.time ? `DTSTART:${start}` : `DTSTART;VALUE=DATE:${start}`,
     ...(item.time && item.durationMins ? [`DURATION:PT${item.durationMins}M`] : []),
     `SUMMARY:${icsEscape(item.title)}`,

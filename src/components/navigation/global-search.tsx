@@ -19,12 +19,16 @@ const FILTERS: Record<string, SearchResultType[]> = {
   parent: ["Page", "Student", "Teacher", "Exam", "Notice", "Message"],
   teacher: ["Page", "Student", "Class", "Assignment", "Exam", "Notice", "Message"],
   admin: ["Page", "Student", "Teacher", "Class", "Subject", "Exam", "Notice", "Message"],
+  platform: ["Page"],
+  driver: ["Page"],
 };
 const SUGGESTIONS: Record<string, string[]> = {
   student: ["Mathematics", "Unit Test 3", "Sports Day", "Science"],
   parent: ["Fees", "Attendance", "Unit Test 3", "Priya"],
   teacher: ["8-A", "Problem set", "Unit Test", "Sharma"],
   admin: ["Grade 9", "Sharma", "Mathematics", "Fee"],
+  platform: ["Schools", "Subscription", "Support", "Audit"],
+  driver: ["Trip", "Checklist", "Route", "Emergency"],
 };
 
 export function GlobalSearch({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -63,7 +67,7 @@ export function GlobalSearch({ open, onOpenChange }: { open: boolean; onOpenChan
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="lg" hideClose className="top-[12%] translate-y-0 p-0">
-        <DialogTitle className="sr-only">Search AI Acharya</DialogTitle>
+        <DialogTitle className="sr-only">Search School Management System</DialogTitle>
         <Command shouldFilter={false} label="Global search" className="flex max-h-[min(70dvh,600px)] flex-col">
           <div className="flex items-center gap-3 border-b px-4">
             <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />

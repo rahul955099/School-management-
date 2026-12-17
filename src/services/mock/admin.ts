@@ -207,7 +207,7 @@ export const mockAdminService: AdminService = {
     if (c.studentCount >= c.capacity) throw new ServiceError("CONFLICT", `${c.name} is at full capacity (${c.capacity}).`);
     a.status = "Approved";
     a.assignedClassId = classId;
-    a.admissionNo = `AAIS/2027/${2001 + admissions.indexOf(a) + 40}`;
+    a.admissionNo = `SPS/2027/${2001 + admissions.indexOf(a) + 40}`;
     return clone(a);
   },
   async rejectAdmission(id, reason) {

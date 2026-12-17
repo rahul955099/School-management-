@@ -1,4 +1,4 @@
-/** Original vector illustration: a school building with an AI "constellation" above it. */
+/** Original vector illustration: a school building with connected school-life icons above it. */
 export function SchoolIllustration({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 420 260" className={className} role="img" aria-label="Illustration of a school campus with connected learning icons">
@@ -12,7 +12,7 @@ export function SchoolIllustration({ className }: { className?: string }) {
           <stop offset="1" stopColor="#ffffff" stopOpacity="0.12" />
         </linearGradient>
       </defs>
-      {/* AI network */}
+      {/* Connected icons */}
       <g stroke="#ffffff" strokeOpacity="0.45" strokeWidth="1.5">
         <line x1="90" y1="50" x2="160" y2="28" /><line x1="160" y1="28" x2="250" y2="40" /><line x1="250" y1="40" x2="330" y2="22" />
         <line x1="160" y1="28" x2="210" y2="78" /><line x1="250" y1="40" x2="210" y2="78" /><line x1="330" y1="22" x2="350" y2="72" />

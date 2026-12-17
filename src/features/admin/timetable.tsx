@@ -153,10 +153,10 @@ export default function AdminTimetable() {
                           const empty: TimetableSlot = { id: `tt_${cid}_${d}_${p.period}`, classId: cid, className: cls?.name, day: d as Weekday, period: p.period, start: p.start, end: p.end, subject: "", teacherId: "", teacherName: "", room: cls?.room ?? "" };
                           const body = s ? (
                             <div className={cn("h-full rounded-lg border px-2.5 py-2 text-left", subjectTone(s.subject), clash && "ring-2 ring-destructive")}>
-                              <p className="truncate text-xs font-semibold">{s.subject}</p><p className="truncate text-[11px] opacity-80">{s.teacherName}</p><p className="truncate text-[11px] opacity-70">{s.room}</p>
+                              <p className="truncate text-xs font-semibold">{s.subject}</p><p className="truncate text-[11px]">{s.teacherName}</p><p className="truncate text-[11px]">{s.room}</p>
                             </div>
                           ) : <div className="rounded-lg border border-dashed py-4 text-center text-[11px] text-muted-foreground">{can("timetable.manage") ? "+ Add" : "—"}</div>;
-                          return <td key={d} className="align-top">{can("timetable.manage") ? <button type="button" className="block w-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Edit ${d} period ${p.period}${s ? `: ${s.subject}` : ""}`} onClick={() => setEditing(s ?? empty)}>{body}</button> : body}</td>;
+                          return <td key={d} className="align-top">{can("timetable.manage") ? <button type="button" className="relative block w-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setEditing(s ?? empty)}><span className="sr-only">{`Edit ${d} period ${p.period}: `}</span>{body}</button> : body}</td>;
                         })}
                       </tr>
                     ))}

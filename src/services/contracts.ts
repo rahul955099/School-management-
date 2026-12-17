@@ -11,13 +11,21 @@ import type {
   MarkEntry, MeetingRequest, MockQuestion, MockTest, MockTestConfig, MockTestResult, Notice, NotificationCategory, Payment,
   Portal, Role, SchoolProfile, SessionUser, Staff, Student, StudentAssignment, StudyMaterial, Subject, SubjectProgress,
   SubjectResult, Submission, Teacher, TermResult, TimetableSlot, Transaction, TransportRoute, UserAccount, Vehicle,
-  ActivityItem, NoticeCategory,
+  ActivityItem, NoticeCategory, Paginated,
+  BoardingStatus, DriverAttendanceRecord, DriverProfile, DriverTrip, DriverVerification, GpsPing, PlanId, PlatformActivity,
+  PlatformSettings, PlatformUser, School, SchoolBoard, SchoolRegistration, SchoolStatus, StudentEmergencyContact, SubscriptionAlert,
+  SubscriptionPlan, SubscriptionStatus, SupportTicket, TripHistoryItem, VehicleChecklist,
 } from "@/types";
+import type { PageQueryInput } from "@/shared/schemas/pagination";
 
 // ---------------- Errors ----------------
 export type ServiceErrorCode =
   | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ROLE_MISMATCH" | "INVALID_OTP" | "OTP_EXPIRED" | "SESSION_EXPIRED"
-  | "FORBIDDEN" | "NOT_FOUND" | "VALIDATION" | "CONFLICT" | "NETWORK" | "UNKNOWN";
+  | "FORBIDDEN" | "NOT_FOUND" | "VALIDATION" | "CONFLICT" | "NETWORK" | "UNKNOWN"
+  // Phase 2 (additive): the account exists but has been deactivated by an administrator.
+  | "ACCOUNT_DISABLED"
+  // Phase 3 (additive): too many attempts in a short time (HTTP 429); details.retryAfterSecs when known.
+  | "RATE_LIMITED";
 
 export class ServiceError extends Error {
   constructor(public code: ServiceErrorCode, message: string, public details?: Record<string, unknown>) {
@@ -27,8 +35,17 @@ export class ServiceError extends Error {
 }
 
 // ---------------- Generic collection ----------------
+/**
+ * Server-side pagination contract (see src/shared/schemas/pagination.ts for the wire format).
+ * `list()` is kept unchanged for existing screens; new and migrated screens should use
+ * `listPage()` so large, multi-school datasets are never loaded in full.
+ */
+export type { PageQuery, PageQueryInput } from "@/shared/schemas/pagination";
+
 export interface CollectionService<T extends { id: ID }> {
   list(): Promise<T[]>;
+  /** One page of results: search, exact-match filters and sort are applied by the implementation. */
+  listPage(query: PageQueryInput): Promise<Paginated<T>>;
   get(id: ID): Promise<T>;
   create(input: Omit<T, "id">): Promise<T>;
   update(id: ID, patch: Partial<T>): Promise<T>;
@@ -48,7 +65,28 @@ export interface LoginResult {
   sessionId: string;
   expiresAt: string;
   mustChangePassword?: boolean;
+  /**
+   * Phase 3: the account can use more than one school with this role. Nothing is granted until
+   * one is chosen with `auth.selectSchool`; the server re-validates the membership every time.
+   */
+  requiresSchoolSelection?: boolean;
+  schools?: SchoolChoice[];
+  /**
+   * Phase 3: Platform team sign-in is not complete until a second factor is given. While this is
+   * set, `user` is only a placeholder: do not store the session; call `verifySecondFactor` or
+   * `completeTotpEnrollment` (first sign-in) and use their result instead.
+   */
+  secondFactor?: SecondFactorChallenge;
 }
+export interface SchoolChoice {
+  id: string;
+  name: string;
+  current?: boolean;
+}
+export type SecondFactorChallenge =
+  | { step: "totp" }
+  /** First sign-in: show the otpauth URL / secret once so an authenticator app can be set up. */
+  | { step: "enroll"; otpauthUrl: string; secret: string };
 export interface DemoAccount {
   role: Role;
   name: string;
@@ -62,6 +100,12 @@ export interface AuthService {
   verifyOtp(identifier: string, otp: string): Promise<{ resetToken: string }>;
   resetPassword(resetToken: string, newPassword: string): Promise<void>;
   changePassword(currentPassword: string, newPassword: string): Promise<void>;
+  /** Phase 3: choose or switch school. Only a choice: the server re-validates membership and rotates the session. */
+  selectSchool(schoolId: string): Promise<LoginResult>;
+  /** Phase 3: platform second factor (authenticator code or one recovery code). */
+  verifySecondFactor(input: { code: string } | { recoveryCode: string }): Promise<LoginResult & { recoveryCodesRemaining?: number }>;
+  /** Phase 3: first platform sign-in. Returns 10 one-time recovery codes, shown once. */
+  completeTotpEnrollment(code: string): Promise<LoginResult & { recoveryCodes: string[] }>;
   /** Development-only demo accounts. The API implementation returns []. */
   getDemoAccounts(): DemoAccount[];
 }
@@ -225,7 +269,7 @@ export interface QuestionBankItem {
   text: string;
   options?: string[];
   answer?: string;
-  source: "Teacher" | "AI draft (reviewed)";
+  source: "Teacher" | "Assistant draft (reviewed)";
 }
 export interface ExamService {
   list(filter?: { classIds?: ID[]; classId?: ID }): Promise<Exam[]>;
@@ -411,6 +455,102 @@ export interface ProfileService {
   updateProfile(user: SessionUser, patch: { name?: string; email?: string; phone?: string; avatarUrl?: string; address?: string }): Promise<SessionUser>;
 }
 
+// ---------------- Platform administration (Platform Super Admin) ----------------
+/**
+ * Cross-school SaaS administration. Returns school-level aggregates only: no method here
+ * returns individual student, parent or staff records of a school.
+ */
+export interface PlatformOverview {
+  schools: { total: number; active: number; inactive: number; trial: number };
+  subscriptions: Record<SubscriptionStatus, number>;
+  platformUsers: { total: number; active: number };
+  /** Sum of school-reported counts (aggregate, not records). */
+  schoolUsers: { students: number; teachers: number; staff: number; parents: number };
+  /** Sample revenue figures, INR. Not connected to any billing system. */
+  revenue: { monthly: number; annual: number; trend: { month: string; revenue: number }[] };
+  recentRegistrations: SchoolRegistration[];
+  recentActivity: PlatformActivity[];
+  alerts: SubscriptionAlert[];
+}
+export interface PlatformAnalytics {
+  growth: { month: string; schools: number; newSchools: number }[];
+  planMix: { planId: PlanId; name: string; schools: number }[];
+  byBoard: { board: SchoolBoard; schools: number }[];
+  byState: { state: string; schools: number }[];
+  usage: { month: string; activeUsers: number; aiQueries: number }[];
+  churnRatePct: number;
+  avgStudentsPerSchool: number;
+}
+export interface SchoolListQuery {
+  q?: string;
+  status?: SchoolStatus | "All";
+  planId?: PlanId | "All";
+}
+export type RegistrationDecision = "Approved" | "Rejected" | "Needs information";
+export interface PlatformService {
+  overview(): Promise<PlatformOverview>;
+  listSchools(query?: SchoolListQuery): Promise<School[]>;
+  getSchool(id: ID): Promise<School>;
+  /** Activate or deactivate a school workspace. A reason is required and audit-logged. */
+  setSchoolStatus(id: ID, status: "Active" | "Inactive", reason: string): Promise<School>;
+  listRegistrations(): Promise<SchoolRegistration[]>;
+  reviewRegistration(id: ID, decision: RegistrationDecision, note: string): Promise<SchoolRegistration>;
+  listPlans(): Promise<SubscriptionPlan[]>;
+  listSubscriptionAlerts(): Promise<SubscriptionAlert[]>;
+  listPlatformUsers(): Promise<PlatformUser[]>;
+  analytics(): Promise<PlatformAnalytics>;
+  listSupportTickets(): Promise<SupportTicket[]>;
+  updateTicket(id: ID, patch: Partial<Pick<SupportTicket, "status" | "priority" | "assignee">>): Promise<SupportTicket>;
+  listAuditLogs(): Promise<AuditLog[]>;
+  getSettings(): Promise<PlatformSettings>;
+  updateSettings(patch: Partial<PlatformSettings>): Promise<PlatformSettings>;
+}
+
+// ---------------- Bus driver ----------------
+/**
+ * Scoped to the signed-in driver: the server resolves the driver, bus and route from the
+ * session, so a driver can never request another bus or route. Student data is minimised.
+ */
+export interface DriverDashboard {
+  profile: DriverProfile;
+  trip: DriverTrip;
+  verification: DriverVerification;
+  checklistToday: VehicleChecklist | null;
+  attendanceToday: DriverAttendanceRecord | null;
+  recentTrips: TripHistoryItem[];
+}
+export type ChecklistInput = Pick<VehicleChecklist, "items" | "fuelLevel" | "odometerKm">;
+export type EmergencyKind = "Breakdown" | "Accident" | "Medical" | "Traffic delay" | "Other";
+export interface DriverService {
+  getDashboard(): Promise<DriverDashboard>;
+  getProfile(): Promise<DriverProfile>;
+  getTodayTrip(): Promise<DriverTrip>;
+  /** Requires identity verification and today's vehicle checklist. */
+  startTrip(): Promise<DriverTrip>;
+  pauseTrip(reason?: string): Promise<DriverTrip>;
+  resumeTrip(): Promise<DriverTrip>;
+  endTrip(): Promise<DriverTrip>;
+  /** Record arrival at the next stop. */
+  arriveAtStop(): Promise<DriverTrip>;
+  markStudent(studentId: ID, status: BoardingStatus): Promise<DriverTrip>;
+  getTripHistory(): Promise<TripHistoryItem[]>;
+  getChecklist(): Promise<VehicleChecklist | null>;
+  submitChecklist(input: ChecklistInput): Promise<VehicleChecklist>;
+  getVerification(): Promise<DriverVerification>;
+  /** Simulated in development: no camera frames are captured, sent or stored. */
+  startFaceVerification(options?: { simulateFailure?: boolean }): Promise<DriverVerification>;
+  requestVerificationOtp(): Promise<{ maskedDestination: string; resendAfterSecs: number }>;
+  verifyVerificationOtp(otp: string): Promise<DriverVerification>;
+  requestManagerApproval(reason: string): Promise<DriverVerification>;
+  getAttendance(): Promise<DriverAttendanceRecord[]>;
+  checkIn(): Promise<DriverAttendanceRecord>;
+  checkOut(): Promise<DriverAttendanceRecord>;
+  getGpsTrack(): Promise<{ simulated: boolean; pings: GpsPing[]; lastUpdated: string }>;
+  /** Only while a trip is running, only for a student on this route. Each access is logged. */
+  getStudentEmergencyContact(studentId: ID): Promise<StudentEmergencyContact>;
+  raiseEmergency(input: { kind: EmergencyKind; note?: string }): Promise<{ reference: string; at: string }>;
+}
+
 export interface Services {
   auth: AuthService;
   students: StudentService;
@@ -426,4 +566,6 @@ export interface Services {
   ai: AIService;
   search: SearchService;
   profile: ProfileService;
+  platform: PlatformService;
+  driver: DriverService;
 }

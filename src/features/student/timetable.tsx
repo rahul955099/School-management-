@@ -100,8 +100,8 @@ export function TimetableView({ slots, title, showTeacher = true }: { slots: Tim
                             {s ? (
                               <div className={cn("h-full rounded-lg border px-2.5 py-2", subjectTone(s.subject), live && "ring-2 ring-primary")}>
                                 <p className="truncate text-xs font-semibold">{s.subject}</p>
-                                {showTeacher && <p className="truncate text-[11px] opacity-80">{s.teacherName}</p>}
-                                <p className="truncate text-[11px] opacity-70">{s.room}</p>
+                                {showTeacher && <p className="truncate text-[11px]">{s.teacherName}</p>}
+                                <p className="truncate text-[11px]">{s.room}</p>
                               </div>
                             ) : <div className="rounded-lg border border-dashed py-4 text-center text-[11px] text-muted-foreground">—</div>}
                           </td>

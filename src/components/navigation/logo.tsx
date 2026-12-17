@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { TAGLINE, TAGLINE_SHORT } from "@/constants";
 
 export function LogoMark({ className }: { className?: string }) {
   return (
@@ -16,10 +17,10 @@ export function Logo({ collapsed, className, subtitle = true }: { collapsed?: bo
       <LogoMark />
       {!collapsed && (
         <span className="leading-tight">
-          <span className="block font-display text-[15px] font-extrabold tracking-tight">
-            AI <span className="text-gradient">ACHARYA</span>
+          <span className="block whitespace-nowrap font-display text-[14px] font-extrabold tracking-tight">
+            School <span className="text-gradient">Management</span> System
           </span>
-          {subtitle && <span className="block text-[10.5px] font-medium text-muted-foreground">Intelligent School Ecosystem</span>}
+          {subtitle && <span className="block text-[10.5px] font-medium text-muted-foreground" title={TAGLINE}>{TAGLINE_SHORT}</span>}
         </span>
       )}
     </span>

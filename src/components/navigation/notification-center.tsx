@@ -40,7 +40,7 @@ export function NotificationItem({ n, onOpen, compact }: { n: AppNotification; o
           {!n.read && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" aria-label="Unread" />}
         </span>
         <span className={cn("mt-0.5 block text-xs text-muted-foreground", compact && "line-clamp-2")}>{n.body}</span>
-        <span className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground/80">
+        <span className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
           {timeAgo(n.createdAt)} · {n.category}
           {n.priority === "high" && <span className="rounded bg-destructive/10 px-1 font-semibold text-destructive">High priority</span>}
         </span>

@@ -23,6 +23,7 @@ import { requiredText } from "@/lib/validation";
 import type { Notice, NoticeCategory } from "@/types";
 import { MessagesPanel } from "./messages-page";
 import { NOTICE_VARIANT } from "./notices-page";
+import { paginate } from "@/shared/schemas/pagination";
 
 const AUDIENCES = ["Parents", "Students", "Teachers", "Staff"] as const;
 const CHANNELS = ["App", "SMS", "Email"] as const;
@@ -113,6 +114,7 @@ function Composer({ emergency }: { emergency: boolean }) {
 /** Adapts the notice endpoints to the generic CRUD table. */
 const noticeCollection: CollectionService<Notice> = {
   list: () => services.communication.listNotices(),
+  listPage: async (query) => paginate(await services.communication.listNotices(), query),
   get: async (id) => { const n = (await services.communication.listNotices()).find((x) => x.id === id); if (!n) throw new Error("Notice not found"); return n; },
   create: (input) => services.communication.createNotice(input),
   update: (id, patch) => services.communication.updateNotice(id, patch),

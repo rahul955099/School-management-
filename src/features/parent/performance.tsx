@@ -65,7 +65,7 @@ export function PerformanceReport({ student, showPrediction = true }: { student:
                   <div className="min-w-0 flex-1">
                     <p className="font-display font-semibold">Estimated next-term range: {p.prediction.expectedRange[0]}% – {p.prediction.expectedRange[1]}%</p>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      AI estimate with {Math.round(p.prediction.confidence * 100)}% confidence, based on: {p.prediction.drivers.join("; ")}. This is not a judgement of ability and is never used to make decisions automatically — please discuss it with the class teacher.
+                      Estimate (demo) with {Math.round(p.prediction.confidence * 100)}% confidence, based on: {p.prediction.drivers.join("; ")}. This is not a judgement of ability and is never used to make decisions automatically — please discuss it with the class teacher.
                     </p>
                   </div>
                   <Badge variant="outline" className="self-start md:self-center">Estimate</Badge>

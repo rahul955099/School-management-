@@ -66,7 +66,7 @@ export function MessagesPanel({ heightClass = "h-[calc(100dvh-13rem)]" }: { heig
                       <span className={cn("truncate text-sm", c.unread ? "font-bold" : "font-semibold")}>{c.participantName}</span>
                       <span className="shrink-0 text-[11px] text-muted-foreground">{formatChatTime(c.lastMessageAt)}</span>
                     </span>
-                    <span className="block truncate text-xs text-primary/80">{c.subtitle}</span>
+                    <span className="block truncate text-xs text-primary">{c.subtitle}</span>
                     <span className="mt-0.5 flex items-center gap-2">
                       <span className={cn("flex-1 truncate text-xs", c.unread ? "font-medium text-foreground" : "text-muted-foreground")}>{c.lastMessage}</span>
                       {c.unread > 0 && <span className="rounded-full bg-primary px-1.5 text-[10px] font-bold leading-4 text-primary-foreground">{c.unread}</span>}

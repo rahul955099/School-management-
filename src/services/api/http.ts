@@ -1,4 +1,6 @@
 import { ServiceError, type CollectionService, type ServiceErrorCode } from "../contracts";
+import { toSearchParams } from "@/shared/schemas/pagination";
+import type { Paginated } from "@/types";
 
 /**
  * HTTP client for Phase 2.
@@ -13,7 +15,7 @@ function csrfToken() {
   return document.cookie.split("; ").find((c) => c.startsWith("XSRF-TOKEN="))?.split("=")[1];
 }
 
-const STATUS_CODES: Record<number, ServiceErrorCode> = { 400: "VALIDATION", 401: "SESSION_EXPIRED", 403: "FORBIDDEN", 404: "NOT_FOUND", 409: "CONFLICT", 422: "VALIDATION", 423: "ACCOUNT_LOCKED" };
+const STATUS_CODES: Record<number, ServiceErrorCode> = { 400: "VALIDATION", 401: "SESSION_EXPIRED", 403: "FORBIDDEN", 404: "NOT_FOUND", 409: "CONFLICT", 422: "VALIDATION", 423: "ACCOUNT_LOCKED", 429: "RATE_LIMITED" };
 
 export async function http<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
@@ -29,10 +31,11 @@ export async function http<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE
     throw new ServiceError("NETWORK", "Unable to reach the server. Check your connection.");
   }
   if (!res.ok) {
-    let payload: { code?: ServiceErrorCode; message?: string } = {};
+    let payload: { code?: ServiceErrorCode; message?: string; details?: Record<string, unknown> } = {};
     try { payload = await res.json(); } catch { /* non-JSON error body */ }
-    if (res.status === 401) window.dispatchEvent(new CustomEvent("acharya:session-expired"));
-    throw new ServiceError(payload.code ?? STATUS_CODES[res.status] ?? "UNKNOWN", payload.message ?? `Request failed (${res.status})`);
+    if (res.status === 401) window.dispatchEvent(new CustomEvent("sms:session-expired"));
+    // details carries e.g. attemptsLeft, actualRole, lockedUntil, retryAfterSecs and field errors.
+    throw new ServiceError(payload.code ?? STATUS_CODES[res.status] ?? "UNKNOWN", payload.message ?? `Request failed (${res.status})`, payload.details);
   }
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }
@@ -52,6 +55,7 @@ export const qs = (params: Record<string, string | number | undefined | string[]
 export function httpCollection<T extends { id: string }>(path: string): CollectionService<T> {
   return {
     list: () => get<T[]>(path),
+    listPage: (query) => get<Paginated<T>>(`${path}?${toSearchParams(query)}`),
     get: (id) => get<T>(`${path}/${id}`),
     create: (input) => post<T>(path, input),
     update: (id, p) => patch<T>(`${path}/${id}`, p),
@@ -62,7 +66,7 @@ export function httpCollection<T extends { id: string }>(path: string): Collecti
 /** Server-sent events stream reader for AI token streaming. */
 export async function streamText(path: string, body: unknown, onToken?: (partial: string) => void, signal?: AbortSignal) {
   const res = await fetch(`${BASE_URL}${path}`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", Accept: "text/event-stream", "X-CSRF-Token": decodeURIComponent(csrfToken() ?? "") }, body: JSON.stringify(body), signal });
-  if (!res.ok || !res.body) throw new ServiceError("UNKNOWN", `AI request failed (${res.status})`);
+  if (!res.ok || !res.body) throw new ServiceError("UNKNOWN", `Assistant request failed (${res.status})`);
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let text = "";

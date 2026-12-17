@@ -142,7 +142,7 @@ export function AssistantChat({ compact = false, className, title, initialPrompt
 
   const scopeNote =
     portal === "parent" ? `Answers cover only your linked ${children.length > 1 ? "children" : "child"}${child ? ` · now: ${child.name.split(" ")[0]}` : ""}`
-    : portal === "teacher" ? "Answers cover only your classes · AI drafts need your review"
+    : portal === "teacher" ? "Answers cover only your classes · drafts need your review"
     : portal === "student" ? "Your personal study helper · double-check important facts"
     : "School-wide data within your role's permissions";
 
@@ -268,7 +268,7 @@ export function AssistantChat({ compact = false, className, title, initialPrompt
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
-              placeholder={listening ? "Listening… speak now" : "Ask AI Acharya…"}
+              placeholder={listening ? "Listening… speak now" : "Ask the demo assistant…"}
               aria-label="Message to the assistant"
               rows={1}
               maxLength={2000}
@@ -285,7 +285,7 @@ export function AssistantChat({ compact = false, className, title, initialPrompt
               <Button type="submit" size="icon-sm" variant="gradient" disabled={!input.trim()} aria-label="Send message"><ArrowUp /></Button>
             )}
           </form>
-          <p className="mt-1.5 text-center text-[11px] text-muted-foreground">AI can make mistakes. Predictions are estimates, not guarantees. Mock responses in this build.</p>
+          <p className="mt-1.5 text-center text-[11px] text-muted-foreground">Demo assistant: answers are pre-written samples, not a real AI model. Do not rely on them.</p>
         </div>
       </div>
     </div>
@@ -332,7 +332,7 @@ function MessageBubble({ m, userName, canApprove }: { m: AIMessage; userName: st
         <div className="rounded-2xl rounded-tl-sm border bg-card px-4 py-3">
           {m.requiresReview && (
             <div className={cn("mb-3 flex flex-wrap items-center gap-2 rounded-lg px-3 py-2 text-xs", approved ? "bg-success/10 text-success" : "bg-warning/15 text-[color-mix(in_oklch,var(--warning)_50%,var(--foreground))]")}>
-              {approved ? <><ClipboardCheck className="size-3.5" /> Reviewed and saved to your drafts</> : <><ShieldCheck className="size-3.5" /> AI draft — review before publishing or sharing</>}
+              {approved ? <><ClipboardCheck className="size-3.5" /> Reviewed and saved to your drafts</> : <><ShieldCheck className="size-3.5" /> Demo draft — review before publishing or sharing</>}
               {canApprove && !approved && (
                 <Button size="sm" variant="outline" className="ml-auto h-7" onClick={() => { setApproved(true); toast.success("Saved to drafts", { description: "Nothing is published until you publish it." }); }}>
                   <Check /> Mark reviewed

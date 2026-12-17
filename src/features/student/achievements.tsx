@@ -36,7 +36,7 @@ export function downloadCertificate(a: Achievement, studentName: string) {
     h1{font-size:44px;margin:8px 0;letter-spacing:2px}h2{font-size:32px;margin:12px 0;color:#4f46e5}p{font-size:17px;line-height:1.6}.s{font-size:12px;color:#64748b;margin-top:40px}
   </style></head><body><div class="c"><p style="letter-spacing:4px;font-size:13px">${escapeHtml(SCHOOL_NAME.toUpperCase())}</p><h1>Certificate of Achievement</h1><p>This certificate is proudly presented to</p>
   <h2>${escapeHtml(studentName)}</h2><p>for <strong>${escapeHtml(a.title)}</strong>${a.position ? ` — ${escapeHtml(a.position)}` : ""}<br/>${escapeHtml(a.level)} level · ${escapeHtml(a.category)} · ${escapeHtml(formatDate(a.date))}</p>
-  <p class="s">Sample certificate generated from development data. Not an official document.</p></div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
+  <p class="s">Sample certificate generated from development data. Not an official document.</p></div><script>window.onload=()=>setTimeout(()=>window.print(),300)<${"/"}script></body></html>`);
   w.document.close();
   toast.success("Certificate opened", { description: "Use “Save as PDF” in the print dialog." });
 }

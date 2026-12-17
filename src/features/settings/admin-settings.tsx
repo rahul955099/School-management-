@@ -109,11 +109,11 @@ function SystemSettingsForm() {
         <TextField label="Minimum password length" type="number" min={8} max={64} value={v.minPasswordLength} onChange={num("minPasswordLength")} error={errors.minPasswordLength} hint="Never below 8. Passwords also need upper, lower, number and symbol." />
         <ToggleRow id="2fa" label="Require two-factor sign-in for administrative roles" hint="Principal, accountant, admin and IT roles" checked={v.require2faForAdmins} onChange={(c) => set("require2faForAdmins", c)} />
       </Section>
-      <Section icon={Bot} title="AI assistant" description="Controls for the role-aware AI assistant.">
-        <ToggleRow id="ai-s" label="Enable AI tutor for students" checked={v.aiForStudents} onChange={(c) => set("aiForStudents", c)} />
-        <ToggleRow id="ai-p" label="Enable AI assistant for parents" checked={v.aiForParents} onChange={(c) => set("aiForParents", c)} />
-        <ToggleRow id="ai-r" label="Teachers must review AI-generated academic content before it is published" hint="Always on — this safeguard cannot be disabled." checked disabled />
-        <TextField label="Keep AI conversations for (days)" type="number" min={7} max={365} value={v.aiChatRetentionDays} onChange={num("aiChatRetentionDays")} error={errors.aiChatRetentionDays} />
+      <Section icon={Bot} title="Assistant (demo)" description="Controls for the role-aware assistant. Demo only: no AI model is connected.">
+        <ToggleRow id="ai-s" label="Enable the demo study assistant for students" checked={v.aiForStudents} onChange={(c) => set("aiForStudents", c)} />
+        <ToggleRow id="ai-p" label="Enable the demo assistant for parents" checked={v.aiForParents} onChange={(c) => set("aiForParents", c)} />
+        <ToggleRow id="ai-r" label="Teachers must review assistant-generated academic content before it is published" hint="Always on — this safeguard cannot be disabled." checked disabled />
+        <TextField label="Keep assistant conversations for (days)" type="number" min={7} max={365} value={v.aiChatRetentionDays} onChange={num("aiChatRetentionDays")} error={errors.aiChatRetentionDays} />
         <p className="flex items-start gap-2 self-center text-xs text-muted-foreground"><ShieldCheck className="mt-0.5 size-3.5 shrink-0" /> The assistant only answers from data the signed-in user is allowed to see. Predictions are shown as estimates and never trigger automatic decisions about a child.</p>
       </Section>
       <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-background/95 p-3 backdrop-blur">

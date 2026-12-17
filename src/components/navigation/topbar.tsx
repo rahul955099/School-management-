@@ -8,7 +8,7 @@ import { Avatar } from "@/components/ui/misc";
 import { Dialog, SheetContent, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { ROLES, PORTAL_LABEL } from "@/constants/roles";
+import { ROLES, PORTAL_LABEL, ACCOUNT_LINKS } from "@/constants/roles";
 import { usePortal, useSelectedChild } from "@/hooks";
 import { services } from "@/services";
 import { useAuthStore, useUser } from "@/store/auth-store";
@@ -17,6 +17,7 @@ import { Logo } from "./logo";
 import { NavList } from "./sidebar";
 import { NotificationCenter } from "./notification-center";
 import { GlobalSearch } from "./global-search";
+import { DemoModeIndicator } from "@/components/common/demo-mode-indicator";
 
 export function ThemeMenu() {
   const theme = useUIStore((s) => s.theme);
@@ -69,7 +70,7 @@ export function LogoutDialog({ open, onOpenChange }: { open: boolean; onOpenChan
         <div className="flex gap-4">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><LogOut className="size-5" /></span>
           <div>
-            <AlertDialogTitle>Sign out of AI Acharya?</AlertDialogTitle>
+            <AlertDialogTitle>Sign out of School Management System?</AlertDialogTitle>
             <AlertDialogDescription>You'll need to sign in again to access your portal. Unsaved changes on this page will be lost.</AlertDialogDescription>
           </div>
         </div>
@@ -92,13 +93,14 @@ function ProfileMenu() {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button type="button" className="flex items-center gap-2.5 rounded-full p-1 pr-2 transition hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring" aria-label="Open profile menu">
+          <button type="button" className="flex items-center gap-2.5 rounded-full p-1 pr-2 transition hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
+            <span className="sr-only">Open profile menu: </span>
             <Avatar name={user.name} src={user.avatarUrl} size="sm" />
-            <span className="hidden text-left leading-tight md:block">
+            <span className="hidden text-left leading-tight xl:block">
               <span className="block max-w-36 truncate text-sm font-semibold">{user.name}</span>
               <span className="block text-[11px] text-muted-foreground">{ROLES[user.role].label}</span>
             </span>
-            <ChevronDown className="hidden size-4 text-muted-foreground md:block" />
+            <ChevronDown className="hidden size-4 text-muted-foreground xl:block" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-60">
@@ -110,9 +112,9 @@ function ProfileMenu() {
             </div>
           </div>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild><Link to={`/${portal}/settings`}><UserRound /> My profile</Link></DropdownMenuItem>
-          <DropdownMenuItem asChild><Link to={`/${portal}/notifications`}><Bell /> Notifications</Link></DropdownMenuItem>
-          <DropdownMenuItem asChild><Link to={`/${portal}/settings`}><Settings /> Settings</Link></DropdownMenuItem>
+          <DropdownMenuItem asChild><Link to={ACCOUNT_LINKS[portal].profile}><UserRound /> My profile</Link></DropdownMenuItem>
+          <DropdownMenuItem asChild><Link to={ACCOUNT_LINKS[portal].notifications}><Bell /> Notifications</Link></DropdownMenuItem>
+          <DropdownMenuItem asChild><Link to={ACCOUNT_LINKS[portal].settings}><Settings /> Settings</Link></DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem destructive onSelect={() => setLogoutOpen(true)}><LogOut /> Sign out</DropdownMenuItem>
         </DropdownMenuContent>
@@ -128,10 +130,11 @@ function ChildSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button type="button" className="flex items-center gap-2 rounded-full border bg-card py-1 pl-1 pr-3 text-sm shadow-xs hover:bg-accent" aria-label={`Viewing ${child.name}. Switch child`}>
+        <button type="button" className="flex items-center gap-2 rounded-full border bg-card py-1 pl-1 pr-3 text-sm shadow-xs hover:bg-accent">
+          <span className="sr-only">Switch child. Now viewing {child.name}: </span>
           <Avatar name={child.name} size="xs" />
           <span className="hidden font-medium sm:inline">{child.name.split(" ")[0]}</span>
-          <span className="text-xs text-muted-foreground">{child.grade}-{child.section}</span>
+          <span className="hidden text-xs text-muted-foreground sm:inline">{child.grade}-{child.section}</span>
           <ChevronDown className="size-3.5 text-muted-foreground" />
         </button>
       </DropdownMenuTrigger>
@@ -173,14 +176,16 @@ export function Topbar() {
       <button
         type="button"
         onClick={() => setSearchOpen(true)}
-        className="ml-auto flex h-10 items-center gap-2 rounded-lg border bg-card px-3 text-sm text-muted-foreground shadow-xs transition hover:bg-accent sm:ml-0 sm:w-72 lg:w-96"
-        aria-label="Search (Ctrl+K)"
+        className="ml-auto flex h-10 min-w-0 shrink-0 items-center gap-2 rounded-lg border bg-card px-3 text-sm text-muted-foreground shadow-xs transition hover:bg-accent sm:ml-0 sm:max-w-72 sm:flex-1 sm:shrink lg:max-w-96"
+        aria-keyshortcuts="Control+K /"
       >
-        <Search className="size-4" />
-        <span className="hidden sm:inline">Search anything…</span>
-        <kbd className="ml-auto hidden rounded border bg-muted px-1.5 text-[10px] font-medium sm:inline">Ctrl K</kbd>
+        <span className="sr-only sm:hidden">Search</span>
+        <Search className="size-4 shrink-0" />
+        <span className="hidden truncate sm:inline">Search anything…</span>
+        <kbd className="ml-auto hidden shrink-0 rounded border bg-muted px-1.5 text-[10px] font-medium lg:inline">Ctrl K</kbd>
       </button>
-      <div className="flex items-center gap-1 sm:ml-auto sm:gap-2">
+      <div className="flex shrink-0 items-center gap-1 sm:ml-auto sm:gap-2">
+        <DemoModeIndicator />
         {portal === "parent" && <ChildSwitcher />}
         <ThemeMenu />
         <NotificationCenter />

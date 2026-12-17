@@ -1,10 +1,13 @@
 /**
- * Domain models for AI Acharya.
+ * Domain models for School Management System.
  * These mirror the expected backend DTOs; the API layer (Phase 2) should return these shapes.
  * All dates are ISO-8601 strings; all money is in whole rupees (INR).
  */
 
 export type Role =
+  /** Runs the whole School Management System SaaS platform (all schools). Not a member of any school. */
+  | "platform_super_admin"
+  /** School Owner / Super Admin: full control of ONE registered school. */
   | "super_admin"
   | "school_admin"
   | "principal"
@@ -16,9 +19,10 @@ export type Role =
   | "parent"
   | "librarian"
   | "transport_manager"
-  | "receptionist";
+  | "receptionist"
+  | "bus_driver";
 
-export type Portal = "student" | "parent" | "teacher" | "admin";
+export type Portal = "student" | "parent" | "teacher" | "admin" | "platform" | "driver";
 
 export type ID = string;
 
@@ -33,7 +37,10 @@ export interface SessionUser {
   profileId?: ID;
   /** Parents only: the children this account may see. */
   childIds?: ID[];
+  /** The school this account belongs to. Platform accounts use the reserved id "platform". */
   schoolId: ID;
+  /** Display name of the user's school (or "School Management System Platform"). */
+  schoolName?: string;
 }
 
 export type Gender = "Male" | "Female" | "Other";
@@ -684,4 +691,243 @@ export interface SchoolProfile {
   timings: { start: string; end: string; saturday: string };
   branches: { id: ID; name: string; city: string; students: number; head: string }[];
   logoUrl?: string;
+}
+
+// =====================================================================================
+// Platform (multi-school SaaS) — used by the Platform Super Admin portal (Phase 2, mock).
+// =====================================================================================
+export type SchoolStatus = "Active" | "Inactive" | "Trial";
+export type PlanId = "trial" | "basic" | "standard" | "premium" | "enterprise";
+export type BillingCycle = "Annual" | "Monthly";
+export type SubscriptionStatus = "Trialing" | "Active" | "Grace period" | "Expired";
+export type SchoolBoard = "CBSE" | "ICSE" | "State Board" | "IB" | "Cambridge";
+
+export interface SubscriptionPlan {
+  id: PlanId;
+  name: string;
+  tagline: string;
+  /** INR per school per year (null = quoted individually). */
+  priceAnnual: number | null;
+  /** INR per school per month when billed monthly (null = annual only / quoted). */
+  priceMonthly: number | null;
+  billingCycles: BillingCycle[];
+  trialDays?: number;
+  limits: { students: number | null; staff: number | null; storageGb: number | null; aiQueriesPerMonth: number | null; branches: number | null };
+  features: string[];
+  support: string;
+  highlighted?: boolean;
+}
+
+export interface SchoolSubscription {
+  planId: PlanId;
+  status: SubscriptionStatus;
+  billingCycle: BillingCycle;
+  startedOn: string;
+  renewsOn: string;
+  /** Amount per billing cycle in INR (0 for trials). */
+  amount: number;
+  autoRenew: boolean;
+}
+
+export interface School {
+  id: ID;
+  name: string;
+  code: string;
+  board: SchoolBoard;
+  city: string;
+  state: string;
+  status: SchoolStatus;
+  statusReason?: string;
+  registeredOn: string;
+  lastActiveAt: string;
+  /** The registered school administrator (School Owner / Super Admin). */
+  admin: { name: string; email: string; phone: string };
+  /** Aggregate counts only — the platform never reads individual student records. */
+  counts: { students: number; teachers: number; staff: number; parents: number };
+  subscription: SchoolSubscription;
+  config: { academicYear: string; modules: string[]; branches: number; languages: string[]; smsEnabled: boolean; aiEnabled: boolean; dataRegion: string };
+}
+
+export type RegistrationStatus = "Pending review" | "Needs information" | "Approved" | "Rejected";
+export interface SchoolRegistration {
+  id: ID;
+  applicationNo: string;
+  schoolName: string;
+  board: SchoolBoard;
+  city: string;
+  state: string;
+  contactName: string;
+  contactRole: string;
+  contactEmail: string;
+  contactPhone: string;
+  studentsEstimate: number;
+  requestedPlan: PlanId;
+  submittedOn: string;
+  status: RegistrationStatus;
+  documents: { name: string; verified: boolean }[];
+  reviewNote?: string;
+  reviewedBy?: string;
+  reviewedOn?: string;
+  /** Set when an approved application created a school workspace. */
+  schoolId?: ID;
+}
+
+export interface PlatformUser {
+  id: ID;
+  name: string;
+  email: string;
+  role: "Platform Super Admin" | "Support Agent" | "Billing Manager" | "Onboarding Specialist";
+  status: "Active" | "Invited" | "Inactive";
+  lastLogin?: string;
+  twoFactor: boolean;
+}
+
+export interface PlatformActivity {
+  id: ID;
+  at: string;
+  actor: string;
+  action: string;
+  target: string;
+  category: "School" | "Subscription" | "Registration" | "Support" | "Security" | "Settings";
+}
+
+export interface SupportTicket {
+  id: ID;
+  ticketNo: string;
+  schoolId: ID;
+  schoolName: string;
+  subject: string;
+  category: "Billing" | "Technical" | "Onboarding" | "Data request" | "Feature request";
+  priority: "Low" | "Medium" | "High" | "Urgent";
+  status: "Open" | "In progress" | "Waiting on school" | "Resolved";
+  createdAt: string;
+  updatedAt: string;
+  assignee?: string;
+}
+
+export interface SubscriptionAlert {
+  id: ID;
+  schoolId: ID;
+  schoolName: string;
+  kind: "Trial ending" | "Renewal due" | "Grace period" | "Expired";
+  detail: string;
+  dueOn: string;
+  severity: "info" | "warning" | "critical";
+}
+
+export interface PlatformSettings {
+  platformName: string;
+  supportEmail: string;
+  supportPhone: string;
+  defaultTrialDays: number;
+  gracePeriodDays: number;
+  renewalReminderDays: number[];
+  allowSelfRegistration: boolean;
+  requireManualApproval: boolean;
+  maintenanceMode: boolean;
+  dataRegion: string;
+}
+
+// =====================================================================================
+// Bus driver portal (Phase 2, mock). Student data is minimised: first name + initial,
+// class, stop and boarding status only — no addresses, medical records or guardian details.
+// =====================================================================================
+export type TripStatus = "Not started" | "In progress" | "Paused" | "Completed";
+export type BoardingStatus = "Waiting" | "Picked up" | "Dropped off" | "Absent";
+export type VerificationMethod = "Face (simulated)" | "OTP" | "Transport Manager approval";
+export type VerificationState = "Not verified" | "Verified" | "Failed" | "Awaiting approval";
+
+export interface TripStop {
+  name: string;
+  scheduledTime: string;
+  arrivedAt?: string;
+}
+export interface TripStudent {
+  studentId: ID;
+  /** First name + last initial only. */
+  displayName: string;
+  className: string;
+  stopName: string;
+  status: BoardingStatus;
+  pickedUpAt?: string;
+  droppedOffAt?: string;
+}
+export interface DriverTrip {
+  id: ID;
+  date: string;
+  shift: "Morning" | "Afternoon";
+  routeId: ID;
+  routeName: string;
+  vehicleRegNo: string;
+  status: TripStatus;
+  startedAt?: string;
+  endedAt?: string;
+  pauses: { from: string; to?: string; reason?: string }[];
+  /** Index of the next stop to reach (stops.length when all stops are done). */
+  currentStopIndex: number;
+  stops: TripStop[];
+  students: TripStudent[];
+}
+export interface TripHistoryItem {
+  id: ID;
+  date: string;
+  shift: "Morning" | "Afternoon";
+  status: "Completed" | "Cancelled";
+  startedAt: string;
+  endedAt: string;
+  durationMins: number;
+  pickedUp: number;
+  droppedOff: number;
+  distanceKm: number;
+  incidents: number;
+}
+export interface DriverProfile {
+  driver: Driver;
+  vehicle: Vehicle;
+  route: TransportRoute;
+  schoolName: string;
+  employeeId: string;
+  joinedOn: string;
+  /** People the driver can call. Student guardians are NOT listed here. */
+  emergencyContacts: { id: ID; label: string; name: string; phone: string; kind: "School" | "Manager" | "Public" }[];
+}
+export type ChecklistItemId = "brakes" | "tyres" | "lights" | "fuel" | "firstAid" | "emergencyEquipment" | "generalCondition";
+export interface VehicleChecklist {
+  id: ID;
+  date: string;
+  vehicleRegNo: string;
+  items: Record<ChecklistItemId, { ok: boolean; note?: string }>;
+  fuelLevel: "Full" | "Three quarters" | "Half" | "Quarter" | "Low";
+  odometerKm: number;
+  submittedAt: string;
+  issues: number;
+}
+export interface DriverVerification {
+  status: VerificationState;
+  method?: VerificationMethod;
+  verifiedAt?: string;
+  attemptsToday: number;
+  approvalRequestedAt?: string;
+  message?: string;
+}
+export interface DriverAttendanceRecord {
+  date: string;
+  status: "Present" | "Absent" | "On Leave" | "Holiday";
+  checkIn?: string;
+  checkOut?: string;
+}
+export interface GpsPing {
+  at: string;
+  lat: number;
+  lng: number;
+  speedKmph: number;
+  /** Nearest stop label for display. */
+  near: string;
+}
+export interface StudentEmergencyContact {
+  studentId: ID;
+  displayName: string;
+  guardianRelation: string;
+  guardianName: string;
+  phone: string;
 }

@@ -128,7 +128,7 @@ export default function AdminStudents() {
   ];
 
   const list = all.data ?? [];
-  const nextAdm = `AAIS/${new Date().getFullYear()}/${String(list.length + 1).padStart(4, "0")}`;
+  const nextAdm = `SPS/${new Date().getFullYear()}/${String(list.length + 1).padStart(4, "0")}`;
   return (
     <>
       <PageHeader title="Students" description="Student directory, admissions records, promotions and transfers." />

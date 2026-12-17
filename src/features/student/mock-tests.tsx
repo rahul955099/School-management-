@@ -58,7 +58,7 @@ export default function MockTestsPage() {
 
   return (
     <>
-      <PageHeader title="AI mock tests" description="Generate a personalised practice test, get instant analysis and focus on weak topics." />
+      <PageHeader title="Practice tests (demo)" description="Generate a personalised practice test, get instant analysis and focus on weak topics." />
       {inProgress && (
         <Card className="mb-5 flex flex-col gap-3 border-primary/40 bg-primary/5 p-4 sm:flex-row sm:items-center">
           <ClipboardCheck className="size-6 text-primary" />

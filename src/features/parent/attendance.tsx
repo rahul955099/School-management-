@@ -17,7 +17,7 @@ import type { AttendanceRecord, AttendanceStatus, Student } from "@/types";
 import { ChildTabs, WithChild } from "./helpers";
 
 export const ATTENDANCE_CELL: Record<AttendanceStatus, string> = {
-  Present: "bg-success/15 text-success",
+  Present: "bg-success/15 text-[color-mix(in_oklch,var(--success)_80%,var(--foreground))]",
   Absent: "bg-destructive/15 text-destructive",
   Late: "bg-warning/20 text-[color-mix(in_oklch,var(--warning)_55%,var(--foreground))]",
   "Half Day": "bg-cyan/15 text-[color-mix(in_oklch,var(--cyan)_70%,var(--foreground))]",
@@ -42,15 +42,16 @@ export function AttendanceCalendar({ records }: { records: AttendanceRecord[] })
         <p className="font-display font-semibold" aria-live="polite">{format(month, "MMMM yyyy")}</p>
         <Button size="icon-sm" variant="outline" aria-label="Next month" disabled={!canNext} onClick={() => setMonth((m) => addMonths(m, 1))}><ChevronRight /></Button>
       </div>
-      <div className="grid grid-cols-7 gap-1.5 text-center" role="grid" aria-label={`Attendance for ${format(month, "MMMM yyyy")}`}>
-        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="pb-1 text-[11px] font-semibold text-muted-foreground">{d}</div>)}
-        {Array.from({ length: lead }).map((_, i) => <div key={`l${i}`} />)}
+      <div className="grid grid-cols-7 gap-1.5 text-center" role="list" aria-label={`Attendance for ${format(month, "MMMM yyyy")}`}>
+        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="pb-1 text-[11px] font-semibold text-muted-foreground" aria-hidden>{d}</div>)}
+        {Array.from({ length: lead }).map((_, i) => <div key={`l${i}`} aria-hidden />)}
         {days.map((d) => {
           const r = byDate.get(format(d, "yyyy-MM-dd"));
           const future = isAfter(d, today);
           return (
-            <div key={d.toISOString()} role="gridcell" title={r ? `${formatDate(d)}: ${r.status}${r.remark ? ` — ${r.remark}` : ""}` : formatDate(d)}
-              className={cn("flex aspect-square flex-col items-center justify-center rounded-lg text-xs", r ? ATTENDANCE_CELL[r.status] : future ? "text-muted-foreground/40" : "text-muted-foreground", format(d, "yyyy-MM-dd") === format(today, "yyyy-MM-dd") && "ring-2 ring-primary")}>
+            <div key={d.toISOString()} role="listitem" title={r ? `${formatDate(d)}: ${r.status}${r.remark ? ` — ${r.remark}` : ""}` : formatDate(d)}
+              aria-label={r ? `${formatDate(d)}: ${r.status}${r.remark ? `, ${r.remark}` : ""}` : `${formatDate(d)}${future ? ", upcoming" : ", no record"}`}
+              className={cn("flex aspect-square flex-col items-center justify-center rounded-lg text-xs", r ? ATTENDANCE_CELL[r.status] : future ? "border border-dashed text-muted-foreground" : "text-muted-foreground", format(d, "yyyy-MM-dd") === format(today, "yyyy-MM-dd") && "ring-2 ring-primary")}>
               <span className="font-semibold">{format(d, "d")}</span>
               {r && <span className="text-[10px] font-bold leading-none">{SHORT[r.status]}</span>}
             </div>

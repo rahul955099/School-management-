@@ -40,6 +40,6 @@ export const useMockTestStore = create<MockTestState>()(
       finish: (result) => set({ result, resultTest: get().test, test: null, startedAt: null }),
       reset: () => set({ test: null, answers: [], flagged: [], current: 0, startedAt: null }),
     }),
-    { name: "acharya-mock-test", storage: createJSONStorage(() => sessionStorage) },
+    { name: "sms-mock-test", storage: createJSONStorage(() => sessionStorage) },
   ),
 );

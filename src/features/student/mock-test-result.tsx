@@ -39,7 +39,7 @@ export default function MockTestResultPage() {
 
   const exportReport = () => {
     const lines = [
-      "AI Acharya — Mock test report",
+      "Springdale Public School — Practice test report (demo)",
       `Subject: ${result.subject}`,
       `Completed: ${formatDateTime(result.completedAt)}`,
       `Score: ${result.score}/${result.total} (${result.percentage}%)`,

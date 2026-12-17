@@ -4,28 +4,43 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link, useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
-import { BookOpenCheck, Briefcase, ChevronDown, CircleAlert, FlaskConical, GraduationCap, LogIn, Mail, Smartphone, Users } from "lucide-react";
+import { BookOpenCheck, Briefcase, Bus, ChevronDown, CircleAlert, FlaskConical, GraduationCap, LogIn, Mail, ShieldCheck, Smartphone, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/misc";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PasswordField, PhoneField, SelectField, TextField } from "@/components/forms";
-import { ROLES, ROLE_LIST, PORTAL_HOME, portalForRole } from "@/constants/roles";
+import { ROLES, PORTAL_HOME, portalForRole, rolesInFamily, type RoleFamily } from "@/constants/roles";
+import { PRODUCT_NAME } from "@/constants";
 import { email, phoneWithCountry } from "@/lib/validation";
 import { cn } from "@/lib/utils";
-import { services, ServiceError, USE_MOCK_API } from "@/services";
+import { services, ServiceError, USE_MOCK_API, type LoginResult, type SchoolChoice, type SecondFactorChallenge } from "@/services";
 import { useAuthStore } from "@/store/auth-store";
 import type { Role } from "@/types";
 import { AuthAlert, AuthHeader } from "./auth-card";
+import { SchoolPickerStep, SecondFactorStep } from "./login-steps";
 
-type Audience = "student" | "parent" | "teacher" | "staff";
-const AUDIENCES: { id: Audience; label: string; icon: typeof GraduationCap; hint: string }[] = [
-  { id: "student", label: "Student", icon: GraduationCap, hint: "Learn & practise" },
-  { id: "parent", label: "Parent", icon: Users, hint: "Track progress" },
-  { id: "teacher", label: "Teacher", icon: BookOpenCheck, hint: "Teach & assess" },
-  { id: "staff", label: "School staff", icon: Briefcase, hint: "Administration" },
+/** Phase 3: sign-in steps after the password (school choice, platform second factor). */
+type Step = { kind: "school"; schools: SchoolChoice[]; remember: boolean } | { kind: "second-factor"; challenge: SecondFactorChallenge; remember: boolean };
+
+type Audience = "student" | "parent" | "teacher" | "staff" | "driver" | "platform";
+/** One button per role family (see ROLE_FAMILIES). School Staff covers the nine staff roles, picked below. */
+const AUDIENCES: { id: Audience; label: RoleFamily; icon: typeof GraduationCap; hint: string }[] = [
+  { id: "student", label: "Student", icon: GraduationCap, hint: "Classes & results" },
+  { id: "parent", label: "Parent", icon: Users, hint: "Your child's progress" },
+  { id: "teacher", label: "Teacher", icon: BookOpenCheck, hint: "Classes & marking" },
+  { id: "staff", label: "School Staff", icon: Briefcase, hint: "Administration" },
+  { id: "driver", label: "Bus Driver", icon: Bus, hint: "Route & pickups" },
+  { id: "platform", label: "Platform Admin", icon: ShieldCheck, hint: "All schools" },
 ];
-const STAFF_ROLES = ROLE_LIST.filter((r) => r.portal === "admin");
+const STAFF_ROLES = rolesInFamily("School Staff");
+
+/** The single role behind each non-staff audience. */
+const AUDIENCE_ROLE: Record<Exclude<Audience, "staff">, Role> = { student: "student", parent: "parent", teacher: "teacher", driver: "bus_driver", platform: "platform_super_admin" };
+const audienceFor = (r: Role): Audience => {
+  const p = ROLES[r].portal;
+  return p === "admin" ? "staff" : p;
+};
 
 const schema = z
   .object({
@@ -52,9 +67,21 @@ export default function LoginPage() {
   const setSession = useAuthStore((s) => s.setSession);
   const [audience, setAudience] = React.useState<Audience>("student");
   const [staffRole, setStaffRole] = React.useState<Role>("school_admin");
-  const [error, setError] = React.useState<{ message: string; actualRole?: Role; attemptsLeft?: number } | null>(null);
+  const [error, setError] = React.useState<{ message: string; actualRole?: Role; attemptsLeft?: number; disabled?: boolean } | null>(null);
   const [demoOpen, setDemoOpen] = React.useState(false);
-  const role: Role = audience === "staff" ? staffRole : audience;
+  const [step, setStep] = React.useState<Step | null>(null);
+  const role: Role = audience === "staff" ? staffRole : AUDIENCE_ROLE[audience];
+  const radios = React.useRef<(HTMLButtonElement | null)[]>([]);
+  const chooseAudience = (a: Audience) => { setAudience(a); setError(null); };
+  // Radio-group keyboard pattern: arrow keys move and select, one tab stop for the group.
+  const onRadioKey = (e: React.KeyboardEvent, i: number) => {
+    const delta = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (!delta) return;
+    e.preventDefault();
+    const next = (i + delta + AUDIENCES.length) % AUDIENCES.length;
+    chooseAudience(AUDIENCES[next]!.id);
+    radios.current[next]?.focus();
+  };
 
   const { register, handleSubmit, control, watch, setValue, formState, setFocus } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -68,25 +95,37 @@ export default function LoginPage() {
     const identifier = v.method === "email" ? v.email.trim() : `${v.phone.countryCode}${v.phone.number}`;
     try {
       const result = await services.auth.login({ identifier, password: v.password, role, remember: v.remember });
-      setSession(result, v.remember);
       setValue("password", "");
-      toast.success(`Welcome back, ${result.user.name.split(" ")[0]}!`, { description: `Signed in as ${ROLES[result.user.role].label}` });
-      const from = (location.state as { from?: string } | null)?.from;
-      const home = PORTAL_HOME[portalForRole(result.user.role)];
-      navigate(from && from.startsWith(home) ? from : home, { replace: true });
+      // Nothing is stored until every step is done: a pending result grants no access.
+      if (result.secondFactor) return setStep({ kind: "second-factor", challenge: result.secondFactor, remember: v.remember });
+      if (result.requiresSchoolSelection) return setStep({ kind: "school", schools: result.schools ?? [], remember: v.remember });
+      finish(result, v.remember);
     } catch (e) {
       setValue("password", "");
       if (e instanceof ServiceError) {
         if (e.code === "ACCOUNT_LOCKED") return navigate("/account-locked", { state: { identifier } });
-        setError({ message: e.message, actualRole: e.details?.actualRole as Role | undefined, attemptsLeft: e.details?.attemptsLeft as number | undefined });
+        setError({ message: e.message, actualRole: e.details?.actualRole as Role | undefined, attemptsLeft: e.details?.attemptsLeft as number | undefined, disabled: e.code === "ACCOUNT_DISABLED" });
       } else setError({ message: "Something went wrong. Please try again." });
       setFocus("password");
     }
   });
 
+  function finish(result: LoginResult, remember: boolean) {
+    setSession(result, remember);
+    setStep(null);
+    toast.success(`Welcome back, ${result.user.name.split(" ")[0]}!`, { description: `Signed in as ${ROLES[result.user.role].label}${result.user.schoolName ? ` · ${result.user.schoolName}` : ""}` });
+    const from = (location.state as { from?: string } | null)?.from;
+    const home = PORTAL_HOME[portalForRole(result.user.role)];
+    navigate(from && from.startsWith(home) ? from : home, { replace: true });
+  }
+  const cancelStep = () => {
+    setStep(null);
+    void services.auth.logout().catch(() => undefined);
+  };
+
   const fillDemo = (acc: { role: Role; identifier: string; password: string }) => {
-    const portal = ROLES[acc.role].portal;
-    if (portal === "admin") { setAudience("staff"); setStaffRole(acc.role); } else setAudience(portal as Audience);
+    setAudience(audienceFor(acc.role));
+    if (ROLES[acc.role].portal === "admin") setStaffRole(acc.role);
     setValue("method", "email");
     setValue("email", acc.identifier, { shouldValidate: true });
     setValue("password", acc.password, { shouldValidate: true });
@@ -94,20 +133,30 @@ export default function LoginPage() {
     toast.info(`Demo ${ROLES[acc.role].label} filled in`, { description: "Press Sign in to continue." });
   };
 
+  if (step?.kind === "school") {
+    return <SchoolPickerStep schools={step.schools} onPicked={(r) => finish(r, step.remember)} onCancel={cancelStep} />;
+  }
+  if (step?.kind === "second-factor") {
+    return <SecondFactorStep challenge={step.challenge} onDone={(r) => finish(r, step.remember)} onCancel={cancelStep} />;
+  }
+
   return (
     <>
-      <AuthHeader title="Welcome back 👋" description="Sign in to your AI Acharya account to continue." />
+      <AuthHeader title="Welcome back 👋" description={`Sign in to ${PRODUCT_NAME} to continue.`} />
 
       <fieldset className="mb-6">
         <legend className="mb-2.5 text-sm font-medium">I am a…</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup">
-          {AUDIENCES.map((a) => (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="I am a">
+          {AUDIENCES.map((a, i) => (
             <button
               key={a.id}
+              ref={(el) => { radios.current[i] = el; }}
               type="button"
               role="radio"
               aria-checked={audience === a.id}
-              onClick={() => { setAudience(a.id); setError(null); }}
+              tabIndex={audience === a.id ? 0 : -1}
+              onKeyDown={(e) => onRadioKey(e, i)}
+              onClick={() => chooseAudience(a.id)}
               className={cn(
                 "flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-center transition",
                 audience === a.id ? "border-primary bg-primary/5 text-primary shadow-sm ring-1 ring-primary" : "hover:border-primary/40 hover:bg-accent/50",
@@ -133,12 +182,12 @@ export default function LoginPage() {
 
       {error && (
         <AuthAlert icon={CircleAlert}>
-          <p className="font-semibold">{error.actualRole ? "Wrong role selected" : "Sign-in failed"}</p>
+          <p className="font-semibold">{error.disabled ? "Account deactivated" : error.actualRole ? "Wrong role selected" : "Sign-in failed"}</p>
           <p className="mt-0.5 text-destructive/90">{error.message}{error.attemptsLeft !== undefined && ` ${error.attemptsLeft} attempt${error.attemptsLeft === 1 ? "" : "s"} left before the account is locked.`}</p>
           {error.actualRole && (
             <button type="button" className="mt-2 font-semibold underline underline-offset-2" onClick={() => {
-              const p = ROLES[error.actualRole!].portal;
-              if (p === "admin") { setAudience("staff"); setStaffRole(error.actualRole!); } else setAudience(p as Audience);
+              setAudience(audienceFor(error.actualRole!));
+              if (ROLES[error.actualRole!].portal === "admin") setStaffRole(error.actualRole!);
               setError(null);
             }}>
               Switch to {ROLES[error.actualRole].label}
@@ -156,7 +205,7 @@ export default function LoginPage() {
         </Tabs>
 
         {method === "email" ? (
-          <TextField label="Email address" type="email" autoComplete="username" placeholder="you@school.edu.in" error={formState.errors.email?.message} required {...register("email")} />
+          <TextField label="Email address" type="email" autoComplete="username" placeholder="you@springdale.example" error={formState.errors.email?.message} required {...register("email")} />
         ) : (
           <Controller
             control={control}
@@ -193,7 +242,7 @@ export default function LoginPage() {
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        New to the school? <a href="mailto:admissions@aiacharya.example" className="font-medium text-primary hover:underline">Contact admissions</a>
+        New to the school? <a href="mailto:admissions@springdale.example" className="font-medium text-primary hover:underline">Contact admissions</a>
       </p>
 
       {USE_MOCK_API && (
@@ -206,13 +255,13 @@ export default function LoginPage() {
           {demoOpen && (
             <div className="border-t border-dashed border-warning/50 px-4 pb-4 pt-3 text-xs animate-fade-in">
               <p className="mb-3 text-muted-foreground">
-                Sign-in is <strong className="text-foreground">simulated in the browser</strong> and is not secure. Every demo password is <code className="rounded bg-muted px-1 font-mono">Demo@1234</code>. Reset-password codes are <code className="rounded bg-muted px-1 font-mono">123456</code>. Five wrong passwords lock an account; <code className="font-mono">locked@aiacharya.edu.in</code> starts locked.
+                Sign-in is <strong className="text-foreground">simulated in the browser</strong> and is not secure. Every demo password is <code className="rounded bg-muted px-1 font-mono">Demo@1234</code>. Reset-password codes are <code className="rounded bg-muted px-1 font-mono">123456</code>. Five wrong passwords lock an account; <code className="font-mono">locked@springdale.example</code> starts locked and <code className="font-mono">inactive@springdale.example</code> is deactivated. Driver identity checks are simulated too (code <code className="rounded bg-muted px-1 font-mono">123456</code>).
               </p>
               <ul className="grid gap-1.5 sm:grid-cols-2">
                 {services.auth.getDemoAccounts().map((a) => (
                   <li key={a.identifier}>
                     <button type="button" onClick={() => fillDemo(a)} className="w-full rounded-lg border bg-card px-2.5 py-2 text-left transition hover:border-primary/50 hover:bg-accent">
-                      <span className="block font-semibold text-foreground">{ROLES[a.role].label}{a.identifier.startsWith("locked") && " (locked)"}</span>
+                      <span className="block font-semibold text-foreground">{ROLES[a.role].label}{a.identifier.startsWith("locked") && " (locked)"}{a.identifier.startsWith("inactive") && " (deactivated)"}</span>
                       <span className="block truncate text-muted-foreground">{a.identifier}</span>
                     </button>
                   </li>

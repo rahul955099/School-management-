@@ -32,7 +32,7 @@ export function RequireAuth({ portal }: { portal: Portal }) {
 export function RequirePermission({ permission, children }: { permission: Permission; children: React.ReactNode }) {
   const role = useAuthStore((s) => s.session?.user.role);
   const location = useLocation();
-  if (!can(role, permission)) return <Navigate to="/unauthorized" replace state={{ from: location.pathname, home: "/admin" }} />;
+  if (!can(role, permission)) return <Navigate to="/unauthorized" replace state={{ from: location.pathname, home: role ? PORTAL_HOME[portalForRole(role)] : "/login" }} />;
   return <>{children}</>;
 }
 

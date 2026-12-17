@@ -25,6 +25,8 @@ const LIVE: Record<Portal, Omit<AppNotification, "id" | "createdAt" | "read">> =
   parent: { title: "Aarav checked in at school", body: "Arrived at 8:24 AM via Bus R3.", category: "Attendance", link: "/parent/attendance" },
   teacher: { title: "New submission", body: "Diya Reddy submitted 'Problem set on Squares and Square Roots'.", category: "Assignments", link: "/teacher/assignments" },
   admin: { title: "Payment received", body: "₹38,600 received from Aarav Sharma's family via UPI.", category: "Fees", link: "/admin/fees" },
+  platform: { title: "New school registration", body: "Little Lotus Montessori (Pune) submitted an application.", category: "Announcements", link: "/platform/registrations" },
+  driver: { title: "Message from transport desk", body: "Please wait 2 minutes at Road No. 3 today.", category: "Transport", link: "/driver/route" },
 };
 
 export const mockNotificationService: NotificationService = {
@@ -131,7 +133,7 @@ export const mockCommunicationService: CommunicationService = {
   },
   async listNotices(audience) {
     await delay();
-    const map: Record<Portal, string> = { student: "Students", parent: "Parents", teacher: "Teachers", admin: "Staff" };
+    const map: Record<Portal, string> = { student: "Students", parent: "Parents", teacher: "Teachers", admin: "Staff", platform: "Staff", driver: "Staff" };
     const list = audience && audience !== "admin" ? notices.filter((n) => n.audience.includes("All") || n.audience.includes(map[audience] as never)) : notices;
     return clone(list).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.postedAt.localeCompare(a.postedAt));
   },
@@ -206,6 +208,9 @@ export const mockSearchService: SearchService = {
       if (item.permission && !can(user.role, item.permission)) continue;
       if (has(item.label)) out.push({ id: `pg_${item.to}`, type: "Page", title: item.label, subtitle: "Go to page", to: item.to });
     }
+
+    // Platform and driver accounts: pages only. They never search school records.
+    if (portal === "platform" || portal === "driver") return out;
 
     // Scope: which students/classes this user may see.
     let scopeStudents = students;

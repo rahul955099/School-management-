@@ -2,7 +2,7 @@ import { NavLink } from "react-router";
 import { ChevronsLeft, ChevronsRight, LifeBuoy, Sparkles } from "lucide-react";
 import { NAVIGATION, type NavItem } from "@/constants/navigation";
 import { can } from "@/constants/permissions";
-import { PORTAL_LABEL } from "@/constants/roles";
+import { PORTAL_LABEL, hasAssistant } from "@/constants/roles";
 import { useUnreadMessages, useNotifications, usePortal } from "@/hooks";
 import { useUser } from "@/store/auth-store";
 import { useUIStore } from "@/store/ui-store";
@@ -36,7 +36,7 @@ export function NavList({ collapsed = false, onNavigate }: { collapsed?: boolean
     <nav aria-label="Main navigation" className="scrollbar-thin flex-1 space-y-5 overflow-y-auto px-3 py-4">
       {groups.map((g, gi) => (
         <div key={gi}>
-          {g.label && !collapsed && <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/80">{g.label}</p>}
+          {g.label && !collapsed && <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{g.label}</p>}
           {g.label && collapsed && <div className="mx-auto mb-2 h-px w-6 bg-sidebar-border" />}
           <ul className="space-y-0.5">
             {g.items.map((item) => {
@@ -86,19 +86,19 @@ export function Sidebar() {
       )}
       <NavList collapsed={collapsed} />
       <div className="space-y-2 border-t border-sidebar-border p-3">
-        {!collapsed && (
+        {!collapsed && hasAssistant(portal) && (
           <div className="relative overflow-hidden rounded-xl brand-gradient p-3.5 text-white">
             <div className="grid-pattern absolute inset-0 opacity-60" aria-hidden />
             <div className="relative">
               <Sparkles className="mb-1.5 size-4" aria-hidden />
-              <p className="text-sm font-semibold">AI Acharya Assistant</p>
+              <p className="text-sm font-semibold">Assistant (Demo)</p>
               <p className="mt-0.5 text-xs text-white/80">Press the ✦ button any time for help.</p>
             </div>
           </div>
         )}
         <div className={cn("flex items-center gap-1", collapsed && "flex-col")}>
           <Tooltip content="Help & support" side="right">
-            <a href="mailto:support@aiacharya.example" className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Help and support">
+            <a href="mailto:support@sms.example" className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Help and support">
               <LifeBuoy className="size-[18px]" />
             </a>
           </Tooltip>

@@ -85,13 +85,13 @@ export default function StudentDashboard() {
                       {d.todaySchedule.map((s) => {
                         const st = slotStatus(s, now, true);
                         return (
-                          <li key={s.id} className={cn("flex items-center gap-3 rounded-xl border px-4 py-3 transition", st === "live" && "border-primary bg-primary/5 ring-1 ring-primary/40", st === "done" && "opacity-60")}>
+                          <li key={s.id} className={cn("flex items-center gap-3 rounded-xl border px-4 py-3 transition", st === "live" && "border-primary bg-primary/5 ring-1 ring-primary/40", st === "done" && "bg-muted/50")}>
                             <span className={cn("size-2.5 shrink-0 rounded-full", subjectDot(s.subject))} aria-hidden />
                             <div className="min-w-0 flex-1">
                               <p className="truncate font-medium">{s.subject}</p>
                               <p className="truncate text-xs text-muted-foreground">{s.teacherName} · {s.room}</p>
                             </div>
-                            {st === "live" && <Badge variant="solid" className="animate-pulse">Currently in session</Badge>}
+                            {st === "live" && <Badge variant="solid"><span className="size-1.5 animate-pulse rounded-full bg-current" aria-hidden /> Currently in session</Badge>}
                             {st === "done" && <Badge variant="muted">Completed</Badge>}
                             <span className="w-32 shrink-0 text-right text-xs font-medium tabular-nums text-muted-foreground">{to12h(s.start)} – {to12h(s.end)}</span>
                           </li>
@@ -123,7 +123,7 @@ export default function StudentDashboard() {
                         const future = parseISO(w.date) > now;
                         return (
                           <div key={w.day} className="text-center">
-                            <div className={cn("mx-auto flex size-9 items-center justify-center rounded-lg text-[10px] font-bold", future ? "border border-dashed text-muted-foreground" : w.status === "Present" ? "bg-success/15 text-success" : w.status === "Late" || w.status === "Half Day" ? "bg-warning/20 text-[color-mix(in_oklch,var(--warning)_55%,var(--foreground))]" : w.status === "Holiday" ? "bg-muted text-muted-foreground" : "bg-destructive/12 text-destructive")} title={future ? "Upcoming" : w.status}>
+                            <div className={cn("mx-auto flex size-9 items-center justify-center rounded-lg text-[10px] font-bold", future ? "border border-dashed text-muted-foreground" : w.status === "Present" ? "bg-success/15 text-[color-mix(in_oklch,var(--success)_80%,var(--foreground))]" : w.status === "Late" || w.status === "Half Day" ? "bg-warning/20 text-[color-mix(in_oklch,var(--warning)_55%,var(--foreground))]" : w.status === "Holiday" ? "bg-muted text-muted-foreground" : "bg-destructive/12 text-destructive")} title={future ? "Upcoming" : w.status}>
                               {future ? "–" : w.status === "Present" ? "P" : w.status === "Late" ? "L" : w.status === "Holiday" ? "H" : w.status === "Half Day" ? "½" : "A"}
                             </div>
                             <span className="mt-1 block text-[11px] text-muted-foreground">{w.day}</span>
@@ -179,7 +179,7 @@ export default function StudentDashboard() {
                 </CardContent>
               </Card>
               <Card>
-                <CardHeaderRow title={<span className="flex items-center gap-2"><Sparkles className="size-4 text-primary" /> AI recommendations</span>} description="Personalised for you · estimates, not certainties" />
+                <CardHeaderRow title={<span className="flex items-center gap-2"><Sparkles className="size-4 text-primary" /> Suggestions (demo)</span>} description="Personalised for you · estimates, not certainties" />
                 <CardContent className="space-y-3">
                   {d.recommendations.map((r) => {
                     const Icon = REC_ICON[r.type];
@@ -215,7 +215,7 @@ export default function StudentDashboard() {
                           <div className="min-w-0">
                             <p className="truncate text-sm font-semibold">{e.subject}</p>
                             <p className="text-xs text-muted-foreground">{e.name} · {e.maxMarks} marks</p>
-                            <p className="mt-0.5 line-clamp-1 text-xs text-primary/80">Syllabus: {e.syllabus.join(", ")}</p>
+                            <p className="mt-0.5 line-clamp-1 text-xs text-primary">Syllabus: {e.syllabus.join(", ")}</p>
                           </div>
                         </li>
                       ))}

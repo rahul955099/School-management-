@@ -1,9 +1,9 @@
-# AI Acharya — Phase 1 Frontend Development Plan
+# School Management System — Phase 1 Frontend Development Plan
 
 ## 0. Starting point
 
 - Project directory was empty: no existing code, dependencies or configuration to preserve.
-- Reference: "AI Acharya All Screen Functionality" (35 pages). Its screen descriptions
+- Reference: the original "All Screen Functionality" specification (35 pages). Its screen descriptions
   (Student, Teacher, Parent and Admin portals, plus the AI enhancement page) are the
   functional baseline. The PDF's images could not be rendered in the build environment,
   so the visual design is new rather than derived from the mock-ups.

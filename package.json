@@ -1,12 +1,22 @@
 {
-  "name": "ai-acharya-frontend",
+  "name": "school-management-system",
   "version": "0.1.0",
-  "description": "AI Acharya – Intelligent School Management & Learning Ecosystem (frontend)",
+  "description": "School Management System – run your whole school from one place (frontend)",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint:setup": "npm install --prefix tools/lint",
+    "lint": "node tools/lint/node_modules/eslint/bin/eslint.js .",
+    "lint:fix": "node tools/lint/node_modules/eslint/bin/eslint.js . --fix",
+    "format": "prettier --write e2e src/shared src/test \"src/**/*.test.{ts,tsx}\" tools/lint/eslint.config.js eslint.config.js vitest.config.ts playwright.config.ts",
+    "format:check": "prettier --check e2e src/shared src/test \"src/**/*.test.{ts,tsx}\" tools/lint/eslint.config.js eslint.config.js vitest.config.ts playwright.config.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:report": "playwright show-report",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build"
   },
   "license": "UNLICENSED",
   "type": "module",
@@ -30,14 +40,23 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   },
   "private": true
 }

@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * AI Acharya design tokens.
+ * School Management System design tokens.
  * Colours are OKLCH so light and dark themes keep perceptual balance.
  * Components reference semantic tokens (primary, muted, card…) — never raw palette values.
  */
@@ -28,13 +28,14 @@
 
   --violet: oklch(0.54 0.24 293);
   --cyan: oklch(0.7 0.13 215);
-  --success: oklch(0.62 0.15 158);
+  /* Status tokens are dark enough for 4.5:1 text on white and on their 10–15% tints (WCAG AA). */
+  --success: oklch(0.5 0.13 158);
   --success-foreground: oklch(0.99 0 0);
   --warning: oklch(0.75 0.16 70);
   --warning-foreground: oklch(0.25 0.05 70);
-  --destructive: oklch(0.58 0.22 25);
+  --destructive: oklch(0.52 0.2 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --info: oklch(0.6 0.15 240);
+  --info: oklch(0.5 0.14 240);
 
   --border: oklch(0.92 0.008 270);
   --input: oklch(0.9 0.01 270);
@@ -180,6 +181,15 @@
   }
   html {
     -webkit-tap-highlight-color: transparent;
+  }
+  /*
+   * Grids that only declare columns at a breakpoint (e.g. "grid lg:grid-cols-3") have a single
+   * implicit, auto-sized column below it, which grows to the widest child (charts, nowrap rows)
+   * and pushes the page sideways on phones. Implicit columns may never exceed the container.
+   * No grid in the app uses grid-flow-col/auto-cols, so explicit layouts are unaffected.
+   */
+  .grid {
+    grid-auto-columns: minmax(0, 1fr);
   }
   body {
     background: var(--color-background);

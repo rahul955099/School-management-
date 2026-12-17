@@ -32,6 +32,8 @@ const PROMPTS: Record<Portal, string[]> = {
   parent: ["How is Aarav doing this term?", "Explain Aarav's attendance this month", "What fees are pending and when are they due?", "What is on the school calendar next week?", "How can I help Aarav prepare for Unit Test 3?"],
   teacher: ["Create a 40-minute lesson plan on Linear Equations", "Generate 10 MCQs on Squares and Square Roots", "Which students in 9-A need remedial support?", "Draft a parent meeting summary for a student scoring below 50%", "Suggest a classroom activity for Mensuration"],
   admin: ["Summarise today's attendance", "What is our fee collection status?", "Show the revenue trend and forecast", "Which grades are underperforming?", "Give me an operational summary for this week"],
+  platform: [],
+  driver: [],
 };
 
 const SOURCES: Record<string, AISource> = {
@@ -124,7 +126,7 @@ async function answer(u: SessionUser, message: string, context?: { subject?: str
       const weak = await mockTeacherService.getWeakStudents(u.profileId!);
       const byClass = new Map<string, typeof weak>();
       weak.forEach((w) => byClass.set(w.className, [...(byClass.get(w.className) ?? []), w]));
-      return { requiresReview: true, sources: [SOURCES.results!], text: `**Students who may need support** (estimates from recent assessments)\n\n${[...byClass].map(([c, list]) => `**${c}** — ${list.length} student${list.length > 1 ? "s" : ""}\n${list.slice(0, 4).map((w) => `- ${w.student.name}: avg ${w.average}%, attendance ${w.attendancePct}% — ${w.reasons[0]}`).join("\n")}`).join("\n\n") || "No students are currently below the 55% threshold. 🎉"}\n\n**Suggested next steps**\n- A 30-minute remedial session on the weakest chapter\n- A short adaptive practice test assigned to this group\n- Parent meetings for students rated High risk\n\n_These are AI-generated suggestions. Review them before taking action; no action has been taken automatically._` };
+      return { requiresReview: true, sources: [SOURCES.results!], text: `**Students who may need support** (estimates from recent assessments)\n\n${[...byClass].map(([c, list]) => `**${c}** — ${list.length} student${list.length > 1 ? "s" : ""}\n${list.slice(0, 4).map((w) => `- ${w.student.name}: avg ${w.average}%, attendance ${w.attendancePct}% — ${w.reasons[0]}`).join("\n")}`).join("\n\n") || "No students are currently below the 55% threshold. 🎉"}\n\n**Suggested next steps**\n- A 30-minute remedial session on the weakest chapter\n- A short adaptive practice test assigned to this group\n- Parent meetings for students rated High risk\n\n_These are pre-written demo suggestions, not output from an AI model. Review them before taking action; no action has been taken automatically._` };
     }
     if (has(m, "lesson plan", "lesson")) return { requiresReview: true, sources: [SOURCES.syllabus!], text: await mockAiService.generate("lesson-plan", { topic: "Linear Equations in One Variable", grade: "8", duration: 40 }) };
     if (has(m, "mcq", "question")) return { requiresReview: true, sources: [SOURCES.syllabus!], text: await mockAiService.generate("mcq", { topic: "Squares and Square Roots", count: 10 }) };
@@ -235,6 +237,9 @@ export const mockAiService: AIService = {
       parent: [{ id: "pi1", severity: "info", title: "Weekly summary ready", detail: "Aarav attended 5 of 6 days, submitted 2 assignments and scored 80% in a Mathematics mock test." }],
       teacher: [{ id: "ti1", severity: "warning", title: "6 students in 9-A below 50%", detail: "Linear Equations is the most common weak chapter.", action: { label: "View students", to: "/teacher/performance" } }],
       admin: (await mockAdminService.overview()).insights,
+      // The AI assistant is not offered in the platform and driver portals in Phase 2.
+      platform: [],
+      driver: [],
     };
     return base[portal];
   },

@@ -74,7 +74,7 @@ function Generator() {
     <div className="grid gap-6 xl:grid-cols-[340px_minmax(0,1fr)]">
       <div className="space-y-4">
         <Card>
-          <CardContent className="grid gap-1.5 p-2" role="tablist" aria-label="AI tools">
+          <CardContent className="grid gap-1.5 p-2" role="tablist" aria-label="Assistant tools">
             {TOOLS.map((t) => (
               <button key={t.id} type="button" role="tab" aria-selected={t.id === toolId} onClick={() => { setParams({ tool: t.id }); setOutput(""); setReviewed(false); setError(undefined); }}
                 className={cn("flex items-start gap-3 rounded-lg px-3 py-2.5 text-left transition", t.id === toolId ? "bg-primary/10 text-primary" : "hover:bg-accent")}>
@@ -113,7 +113,7 @@ function Generator() {
                   <div className="mt-4 space-y-3 border-t pt-4">
                     <div className="flex items-start gap-2 rounded-lg bg-warning/10 p-3 text-xs">
                       <TriangleAlert className="mt-0.5 size-4 shrink-0 text-[color-mix(in_oklch,var(--warning)_60%,var(--foreground))]" />
-                      <p>AI drafts can contain mistakes. Check facts, answers and tone, and make sure the content is appropriate for your students before sharing it.</p>
+                      <p>Demo drafts are sample text and can contain mistakes. Check facts, answers and tone, and make sure the content is appropriate for your students before sharing it.</p>
                     </div>
                     <div className="flex items-center gap-2"><Checkbox id="reviewed" checked={reviewed} onCheckedChange={(v) => setReviewed(!!v)} /><Label htmlFor="reviewed">I have reviewed this draft and it is ready to use</Label></div>
                     <div className="flex flex-wrap gap-2">
@@ -137,12 +137,12 @@ export default function AITeachingAssistant() {
   const tab = params.get("tool") ? "tools" : params.get("tab") === "chat" || params.get("q") ? "chat" : "tools";
   return (
     <>
-      <PageHeader title={<span className="flex items-center gap-2"><Sparkles className="size-6 text-primary" /> AI Teaching Assistant</span>} description="Generate lesson plans, question papers and summaries. Every output is a draft that you review before use." />
+      <PageHeader title={<span className="flex items-center gap-2"><Sparkles className="size-6 text-primary" /> Teaching Assistant (Demo)</span>} description="Generate lesson plans, question papers and summaries. Every output is a draft that you review before use." />
       <Tabs value={tab} onValueChange={(v) => setParams(v === "chat" ? { tab: "chat" } : { tool: "lesson-plan" })}>
         <TabsList className="mb-4"><TabsTrigger value="tools"><Wand2 /> Teaching tools</TabsTrigger><TabsTrigger value="chat"><MessageSquareText /> Chat & voice</TabsTrigger></TabsList>
         <TabsContent value="tools"><Generator /></TabsContent>
         <TabsContent value="chat">
-          <Card className="flex h-[calc(100dvh-15rem)] min-h-[520px] overflow-hidden"><AssistantChat title="AI Teaching Assistant" initialPrompt={params.get("q")?.slice(0, 500) ?? undefined} /></Card>
+          <Card className="flex h-[calc(100dvh-15rem)] min-h-[520px] overflow-hidden"><AssistantChat title="Teaching Assistant (Demo)" initialPrompt={params.get("q")?.slice(0, 500) ?? undefined} /></Card>
         </TabsContent>
       </Tabs>
     </>
