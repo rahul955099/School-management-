@@ -36,7 +36,6 @@ const studentRoutes: RouteObject[] = [
   { path: "mock-tests", element: L(() => import("@/features/student/mock-tests")) },
   { path: "mock-tests/take", element: L(() => import("@/features/student/mock-test-take")) },
   { path: "mock-tests/result", element: L(() => import("@/features/student/mock-test-result")) },
-  { path: "achievements", element: L(() => import("@/features/student/achievements")) },
   { path: "ai-assistant", element: shared.ai() },
   { path: "notices", element: shared.notices() },
   { path: "messages", element: shared.messages() },

@@ -14,6 +14,7 @@ import { usePortal } from "@/hooks";
 import { formatDate, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Notice, NoticeCategory } from "@/types";
+import { isForStudents } from "@/features/student/notice-utils";
 
 export const NOTICE_VARIANT: Record<NoticeCategory, BadgeVariant> = { Academic: "default", Sports: "success", Cultural: "violet", General: "secondary", Emergency: "destructive", Examination: "info" };
 const CATEGORIES: ("All" | NoticeCategory)[] = ["All", "Academic", "Examination", "Sports", "Cultural", "General", "Emergency"];
@@ -76,7 +77,8 @@ export default function NoticesPage() {
       </div>
       <QueryBoundary query={query} skeleton={<PageSkeleton variant="cards" stats={0} />}>
         {(list) => {
-          const filtered = list.filter((n) => (cat === "All" || n.category === cat) && (!q || `${n.title} ${n.body}`.toLowerCase().includes(q.toLowerCase())));
+          // Student portal: a second audience check on top of the service's filter.
+          const filtered = list.filter((n) => (portal !== "student" || isForStudents(n)) && (cat === "All" || n.category === cat) && (!q || `${n.title} ${n.body}`.toLowerCase().includes(q.toLowerCase())));
           return filtered.length ? (
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{filtered.map((n) => <NoticeCard key={n.id} n={n} onOpen={setOpen} />)}</div>
           ) : (

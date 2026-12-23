@@ -56,6 +56,7 @@ export async function login(page: Page, role: DemoRole) {
   await page.getByRole("textbox", { name: "Password", exact: true }).fill(DEMO_PASSWORD);
   await page.getByRole("button", { name: /^Sign in as/ }).click();
   await page.waitForURL(new RegExp(`/${portalOf(role)}$`));
+  if (role === "student") await dismissStudentNoticePopup(page, 60_000);
   // The dev server compiles each portal's code on its first request, which can take longer than the
   // default wait when several browsers start at once. Later pages use the normal timeout.
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: 60_000 });
@@ -71,11 +72,27 @@ export function trackErrors(page: Page) {
   return errors;
 }
 
+/**
+ * The Student dashboard pops up recent school notices in a modal, which hides the page behind it
+ * from the accessibility tree. Closes it the way a student would; does nothing if it doesn't appear.
+ */
+export async function dismissStudentNoticePopup(page: Page, timeout = 5_000) {
+  const popup = page.getByRole("dialog").filter({ hasText: "School notices" });
+  try {
+    await popup.waitFor({ state: "visible", timeout });
+  } catch {
+    return;
+  }
+  await popup.getByRole("button", { name: "Dismiss" }).click();
+  await expect(popup).toBeHidden();
+}
+
 /** Waits for the page's loading skeletons to settle, then checks it rendered without the error boundary. */
 export async function expectHealthyPage(page: Page) {
   // A compile/runtime error in development shows Vite's overlay instead of the page.
   await expect(page.locator("vite-error-overlay")).toHaveCount(0);
   await expect(page.locator("[aria-busy='true'][aria-label='Loading']")).toHaveCount(0);
+  if (new URL(page.url()).pathname === "/student") await dismissStudentNoticePopup(page);
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
   await expect(page.getByText(/^Something went wrong$|^We couldn't find that page$|^You don't have access to this page$/)).toHaveCount(0);
 }

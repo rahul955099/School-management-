@@ -15,6 +15,8 @@ import { PageHeader } from "@/components/common/page-header";
 import { FormErrorSummary, PasswordField, PhoneField, SelectField, TextAreaField, TextField } from "@/components/forms";
 import { useConfirm } from "@/components/common/confirm";
 import { NotificationPreferencesCard } from "@/features/notifications/notifications-page";
+import { StudentSecurityTab } from "@/features/student/security-tab";
+import { StudentDataExportCard } from "@/features/student/data-export-card";
 import { services } from "@/services";
 import { useAuthStore, useUser } from "@/store/auth-store";
 import { useUIStore, type Theme } from "@/store/ui-store";
@@ -93,6 +95,32 @@ function ProfileTab() {
 }
 
 const pwSchema = passwordPair.and(z.object({ current: z.string().min(1, "Enter your current password") }));
+function ChangePasswordCard() {
+  const { register, handleSubmit, watch, formState, reset, setError } = useForm<{ current: string; password: string; confirmPassword: string }>({ resolver: zodResolver(pwSchema as never) as never, defaultValues: { current: "", password: "", confirmPassword: "" }, mode: "onTouched" });
+  const pw = watch("password");
+  return (
+    <Card>
+      <CardHeaderRow title="Change password" description="Use at least 8 characters with a mix of letters, numbers and symbols." />
+      <CardContent>
+        <form noValidate className="space-y-4" onSubmit={handleSubmit(async (v) => {
+          try {
+            await services.auth.changePassword(v.current, v.password);
+            reset();
+            toast.success("Password changed", { description: "Other devices have been signed out." });
+          } catch (e) {
+            setError("current", { message: (e as Error).message });
+          }
+        })}>
+          <PasswordField label="Current password" autoComplete="current-password" required error={formState.errors.current?.message} {...register("current")} />
+          <PasswordField label="New password" autoComplete="new-password" required showStrength strengthValue={pw} error={formState.errors.password?.message} {...register("password")} />
+          <PasswordField label="Confirm new password" autoComplete="new-password" required error={formState.errors.confirmPassword?.message} {...register("confirmPassword")} />
+          <div className="flex justify-end"><Button type="submit" loading={formState.isSubmitting}>Update password</Button></div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
 function SecurityTab() {
   const confirm = useConfirm();
   const [twoFactor, setTwoFactor] = React.useState(false);
@@ -101,29 +129,9 @@ function SecurityTab() {
     { id: "s2", device: "School Management System app on Android", location: "Hyderabad, IN", current: false, icon: Smartphone, last: "2 hours ago" },
     { id: "s3", device: "Safari on iPad", location: "Secunderabad, IN", current: false, icon: Monitor, last: "3 days ago" },
   ]);
-  const { register, handleSubmit, watch, formState, reset, setError } = useForm<{ current: string; password: string; confirmPassword: string }>({ resolver: zodResolver(pwSchema as never) as never, defaultValues: { current: "", password: "", confirmPassword: "" }, mode: "onTouched" });
-  const pw = watch("password");
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <Card>
-        <CardHeaderRow title="Change password" description="Use at least 8 characters with a mix of letters, numbers and symbols." />
-        <CardContent>
-          <form noValidate className="space-y-4" onSubmit={handleSubmit(async (v) => {
-            try {
-              await services.auth.changePassword(v.current, v.password);
-              reset();
-              toast.success("Password changed", { description: "Other devices have been signed out." });
-            } catch (e) {
-              setError("current", { message: (e as Error).message });
-            }
-          })}>
-            <PasswordField label="Current password" autoComplete="current-password" required error={formState.errors.current?.message} {...register("current")} />
-            <PasswordField label="New password" autoComplete="new-password" required showStrength strengthValue={pw} error={formState.errors.password?.message} {...register("password")} />
-            <PasswordField label="Confirm new password" autoComplete="new-password" required error={formState.errors.confirmPassword?.message} {...register("confirmPassword")} />
-            <div className="flex justify-end"><Button type="submit" loading={formState.isSubmitting}>Update password</Button></div>
-          </form>
-        </CardContent>
-      </Card>
+      <ChangePasswordCard />
       <div className="space-y-6">
         <Card>
           <CardHeaderRow title="Two-step verification" description="Require a one-time code from your phone when signing in on a new device." action={<Switch checked={twoFactor} onCheckedChange={(v) => { setTwoFactor(v); toast.success(v ? "Two-step verification turned on" : "Two-step verification turned off", { description: v ? "Codes will be sent to your registered mobile." : undefined }); }} aria-label="Two-step verification" />} />
@@ -216,28 +224,33 @@ export function AppearanceCard() {
 }
 
 export function PersonalSettingsTabs() {
+  // Students: their own Security tab, no Privacy tab (removed from the Student Portal by product decision),
+  // and the data export from that tab moved to Profile.
+  // Tabs are local state, not URLs, so a removed tab cannot be opened by address.
+  const isStudent = useUser()?.role === "student";
   return (
     <Tabs defaultValue="profile">
       <TabsList>
         <TabsTrigger value="profile"><UserRound /> Profile</TabsTrigger>
         <TabsTrigger value="security"><Lock /> Security</TabsTrigger>
         <TabsTrigger value="notifications"><Bell /> Notifications</TabsTrigger>
-        <TabsTrigger value="privacy"><ShieldCheck /> Privacy</TabsTrigger>
+        {!isStudent && <TabsTrigger value="privacy"><ShieldCheck /> Privacy</TabsTrigger>}
         <TabsTrigger value="appearance"><Palette /> Appearance</TabsTrigger>
       </TabsList>
-      <TabsContent value="profile"><ProfileTab /></TabsContent>
-      <TabsContent value="security"><SecurityTab /></TabsContent>
+      <TabsContent value="profile"><ProfileTab />{isStudent && <StudentDataExportCard />}</TabsContent>
+      <TabsContent value="security">{isStudent ? <StudentSecurityTab passwordCard={<ChangePasswordCard />} /> : <SecurityTab />}</TabsContent>
       <TabsContent value="notifications"><div className="max-w-2xl"><NotificationPreferencesCard /></div></TabsContent>
-      <TabsContent value="privacy"><PrivacyTab /></TabsContent>
+      {!isStudent && <TabsContent value="privacy"><PrivacyTab /></TabsContent>}
       <TabsContent value="appearance"><div className="max-w-2xl"><AppearanceCard /></div></TabsContent>
     </Tabs>
   );
 }
 
 export default function SettingsPage() {
+  const isStudent = useUser()?.role === "student";
   return (
     <>
-      <PageHeader title="Settings" description="Manage your profile, security, notifications and privacy." />
+      <PageHeader title="Settings" description={isStudent ? "Manage your profile, security, notifications and appearance." : "Manage your profile, security, notifications and privacy."} />
       <PersonalSettingsTabs />
     </>
   );

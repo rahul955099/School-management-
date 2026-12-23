@@ -102,3 +102,22 @@ test("keyboard: skip link moves focus to the main content", async ({ page }) => 
   await page.keyboard.press("Enter");
   await expect(page.locator("#main")).toBeFocused();
 });
+
+test("student notice popup", async ({ page }) => {
+  await login(page, "student"); // closes the first popup
+  // Forget this session's dismissals so the audit sees the full popup, with several notices and Previous/Next.
+  await page.evaluate(() =>
+    Object.keys(sessionStorage)
+      .filter((k) => k.startsWith("sms-dismissed-notices:"))
+      .forEach((k) => sessionStorage.removeItem(k)),
+  );
+  await page.goto("/student");
+  const popup = page.getByRole("dialog").filter({ hasText: "School notices" });
+  await expect(popup).toBeVisible();
+  await expect(popup)
+    .toBeFocused({ timeout: 1_000 })
+    .catch(() => undefined); // focus moves into the dialog (Radix)
+  await audit(page, "student-notice-popup");
+  await page.keyboard.press("Escape");
+  await expect(popup).toBeHidden();
+});

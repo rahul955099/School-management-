@@ -1,11 +1,11 @@
 import { Link, useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { format, parseISO, differenceInCalendarDays } from "date-fns";
-import { ArrowRight, BookOpen, CalendarCheck, ClipboardList, Clock, FlaskConical, Lightbulb, Megaphone, PartyPopper, Sparkles, Target, Trophy } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarCheck, CalendarDays, ClipboardList, Clock, FlaskConical, Lightbulb, Megaphone, PartyPopper, Sparkles, Target } from "lucide-react";
 import { Card, CardContent, CardHeaderRow } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar } from "@/components/ui/misc";
+import { Avatar, Skeleton } from "@/components/ui/misc";
 import { StatCard } from "@/components/common/stat-card";
 import { EmptyState, PageSkeleton, QueryBoundary } from "@/components/common/states";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -16,6 +16,8 @@ import { services, type AIRecommendation } from "@/services";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { slotStatus, to12h, useNow, useStudentId } from "./helpers";
+import { PriorityBadge, StudentNoticePopup } from "./notice-popup";
+import { POPUP_WINDOW_DAYS, isForStudents, recentStudentNotices } from "./notice-utils";
 
 const REC_ICON: Record<AIRecommendation["type"], typeof Target> = { practice: Target, revision: BookOpen, resource: Lightbulb, habit: Clock, alert: Megaphone };
 
@@ -24,6 +26,11 @@ export default function StudentDashboard() {
   const query = useQuery({ queryKey: ["student-dashboard", id], queryFn: () => services.students.getDashboard(id) });
   const now = useNow();
   const navigate = useNavigate();
+  // Same query key as the Notices page, so both share one cache. The service filters by audience;
+  // isForStudents is a second check so a staff- or parent-only notice can never reach this view.
+  const noticesQuery = useQuery({ queryKey: ["notices", "student"], queryFn: () => services.communication.listNotices("student") });
+  const notices = (noticesQuery.data ?? []).filter(isForStudents);
+  const recentCount = recentStudentNotices(notices, now).length;
   return (
     <QueryBoundary query={query} skeleton={<PageSkeleton />}>
       {(d) => {
@@ -33,6 +40,7 @@ export default function StudentDashboard() {
         const hour = now.getHours();
         return (
           <div className="space-y-6">
+            {noticesQuery.data && <StudentNoticePopup notices={noticesQuery.data} />}
             <section className="brand-gradient relative overflow-hidden rounded-2xl p-6 text-white shadow-lg sm:p-8">
               <div className="grid-pattern absolute inset-0 opacity-70" aria-hidden />
               <div className="absolute -right-16 -top-20 size-72 rounded-full bg-cyan-300/25 blur-3xl" aria-hidden />
@@ -73,7 +81,7 @@ export default function StudentDashboard() {
               <StatCard label="Attendance" value={`${d.attendance.percentage}%`} icon={CalendarCheck} tone="emerald" hint={`${d.attendance.present + d.attendance.late} of ${d.attendance.totalDays} days`} />
               <StatCard label="Pending assignments" value={d.pendingAssignments.length} icon={ClipboardList} tone="amber" hint={d.pendingAssignments[0] ? `Next due ${formatDate(d.pendingAssignments[0].dueDate, "dd MMM")}` : "All caught up"} to="/student/assignments" />
               <StatCard label="Next exam" value={nextExam ? nextExam.subject : "—"} icon={BookOpen} tone="violet" hint={nextExam ? `${nextExam.name} · in ${differenceInCalendarDays(parseISO(nextExam.date), now)} days` : "No exams scheduled"} />
-              <StatCard label="New notices" value={d.notices.length} icon={Megaphone} tone="cyan" hint="This week" to="/student/notices" />
+              <StatCard label="New notices" value={noticesQuery.data ? recentCount : "—"} icon={Megaphone} tone="cyan" hint={`Last ${POPUP_WINDOW_DAYS} days`} to="/student/notices" />
             </div>
 
             <div className="grid gap-6 xl:grid-cols-3">
@@ -226,28 +234,36 @@ export default function StudentDashboard() {
               <Card>
                 <CardHeaderRow title="Latest notices" action={<Button asChild variant="ghost" size="sm"><Link to="/student/notices">All</Link></Button>} />
                 <CardContent className="space-y-3">
-                  {d.notices.map((n) => (
-                    <Link key={n.id} to="/student/notices" className="block rounded-lg p-2 -mx-2 hover:bg-accent">
-                      <div className="flex items-center gap-2"><Badge variant={NOTICE_VARIANT[n.category]}>{n.category}</Badge><span className="text-[11px] text-muted-foreground">{formatDate(n.postedAt, "dd MMM")}</span></div>
-                      <p className="mt-1 line-clamp-1 text-sm font-medium">{n.title}</p>
-                    </Link>
-                  ))}
+                  {noticesQuery.isPending ? (
+                    Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-12 rounded-lg" />)
+                  ) : noticesQuery.isError ? (
+                    <EmptyState icon={Megaphone} title="Couldn't load notices" description="Check your connection and try again." action={<Button size="sm" variant="outline" onClick={() => noticesQuery.refetch()}>Retry</Button>} className="py-6" />
+                  ) : notices.length === 0 ? (
+                    <EmptyState icon={Megaphone} title="No notices yet" description="School announcements for you will appear here." className="py-6" />
+                  ) : (
+                    notices.slice(0, 4).map((n) => (
+                      <Link key={n.id} to="/student/notices" className="-mx-2 block rounded-lg p-2 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                        <div className="flex flex-wrap items-center gap-2"><Badge variant={NOTICE_VARIANT[n.category]}>{n.category}</Badge><PriorityBadge notice={n} /><span className="text-[11px] text-muted-foreground">{formatDate(n.postedAt, "dd MMM")}</span></div>
+                        <p className="mt-1 line-clamp-1 text-sm font-medium">{n.title}</p>
+                      </Link>
+                    ))
+                  )}
                 </CardContent>
               </Card>
               <Card>
-                <CardHeaderRow title="Achievements & events" action={<Button asChild variant="ghost" size="sm"><Link to="/student/achievements">All</Link></Button>} />
-                <CardContent className="space-y-3">
-                  {d.achievements.slice(0, 2).map((a) => (
-                    <div key={a.id} className="flex items-center gap-3">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"><Trophy className="size-4" /></span>
-                      <div className="min-w-0"><p className="truncate text-sm font-medium">{a.title}</p><p className="text-xs text-muted-foreground">{a.level} · {formatDate(a.date, "MMM yyyy")}</p></div>
-                    </div>
-                  ))}
-                  <div className="border-t pt-3">
-                    {d.events.slice(0, 3).map((e) => (
-                      <p key={e.id} className="flex items-center justify-between gap-2 py-1 text-sm"><span className="truncate">{e.title}</span><span className="shrink-0 text-xs text-muted-foreground">{formatDate(e.date, "dd MMM")}</span></p>
-                    ))}
-                  </div>
+                <CardHeaderRow title="Upcoming events" action={<Badge variant="info">{d.events.length}</Badge>} />
+                <CardContent>
+                  {d.events.length === 0 ? <EmptyState icon={CalendarDays} title="No upcoming events" className="py-6" /> : (
+                    <ul className="space-y-3">
+                      {d.events.slice(0, 4).map((e) => (
+                        <li key={e.id} className="flex items-center gap-3">
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-cyan/15 text-cyan"><CalendarDays className="size-4" aria-hidden /></span>
+                          <p className="min-w-0 flex-1 truncate text-sm font-medium">{e.title}</p>
+                          <span className="shrink-0 text-xs text-muted-foreground">{formatDate(e.date, "dd MMM")}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </CardContent>
               </Card>
             </div>

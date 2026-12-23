@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  LayoutDashboard, CalendarDays, ClipboardList, BookOpen, Sparkles, Megaphone, MessageSquare, Trophy, Settings,
+  LayoutDashboard, CalendarDays, ClipboardList, BookOpen, Sparkles, Megaphone, MessageSquare, Settings,
   Bell, CalendarCheck, HeartPulse, ChartLine, CalendarClock, Wallet, Users, UserCheck, FileText, ChartColumn,
   Calendar, Bot, School, UserPlus, GraduationCap, Briefcase, Layers, Clock, FilePen, Receipt, Landmark, Bus,
   Library, Package, Send, ShieldCheck, FileBarChart, BrainCircuit,
@@ -38,7 +38,6 @@ export const NAVIGATION: Record<Portal, NavGroup[]> = {
     { label: "School life", items: [
       { label: "Notices", to: "/student/notices", icon: Megaphone },
       { label: "Messages", to: "/student/messages", icon: MessageSquare, badgeKey: "messages" },
-      { label: "Achievements", to: "/student/achievements", icon: Trophy },
       { label: "Notifications", to: "/student/notifications", icon: Bell, badgeKey: "notifications" },
       { label: "Settings", to: "/student/settings", icon: Settings },
     ] },

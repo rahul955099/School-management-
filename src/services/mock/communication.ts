@@ -229,7 +229,9 @@ export const mockSearchService: SearchService = {
     if (want("Subject")) subjects.filter((s) => has(s.name) || has(s.code)).slice(0, 4).forEach((s) => out.push({ id: s.id, type: "Subject", title: s.name, subtitle: `${s.code} · ${s.type}`, to: portal === "student" ? "/student/subjects" : portal === "admin" ? "/admin/academics" : `${base}` }));
     if (want("Assignment")) assignments.filter((a) => scopeClasses.some((c) => c.id === a.classId) && (has(a.title) || has(a.subject))).slice(0, 5).forEach((a) => out.push({ id: a.id, type: "Assignment", title: a.title, subtitle: `${a.subject} · ${a.className}`, to: `${base}/assignments` }));
     if (want("Exam")) exams.filter((e) => scopeClasses.some((c) => c.id === e.classId) && (has(e.name) || has(e.subject))).slice(0, 5).forEach((e) => out.push({ id: e.id, type: "Exam", title: `${e.name} – ${e.subject}`, subtitle: e.className, to: portal === "parent" ? "/parent/exams-events" : portal === "admin" ? "/admin/examinations" : portal === "teacher" ? "/teacher/exams" : "/student/notices" }));
-    if (want("Notice")) notices.filter((n) => has(n.title) || has(n.body)).slice(0, 4).forEach((n) => out.push({ id: n.id, type: "Notice", title: n.title, subtitle: `${n.category} notice`, to: portal === "admin" ? "/admin/communication" : `${base}/notices` }));
+    // Students only find notices addressed to students or everyone (parent- and staff-only notices stay hidden).
+    const noticeVisible = (n: (typeof notices)[number]) => portal !== "student" || n.audience.includes("All") || n.audience.includes("Students");
+    if (want("Notice")) notices.filter((n) => noticeVisible(n) && (has(n.title) || has(n.body))).slice(0, 4).forEach((n) => out.push({ id: n.id, type: "Notice", title: n.title, subtitle: `${n.category} notice`, to: portal === "admin" ? "/admin/communication" : `${base}/notices` }));
     if (want("Message")) convsFor(user).filter((c) => has(c.participantName) || has(c.lastMessage)).slice(0, 4).forEach((c) => out.push({ id: c.id, type: "Message", title: c.participantName, subtitle: c.lastMessage, to: `${base}/messages?c=${c.id}` }));
     return out;
   },
