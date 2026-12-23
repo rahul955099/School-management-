@@ -55,6 +55,17 @@ export function createCollection<T extends { id: string }>(name: string, store: 
 }
 
 /**
+ * Student Settings are view-only: a student may read but not change their profile, contact details,
+ * password or notification preferences. Simulates the server-side rule; DEVELOPMENT ONLY.
+ */
+export function denyStudentSettingsWrite(user?: Pick<SessionUser, "role"> | null): void {
+  const caller = user ?? useAuthStore.getState().session?.user;
+  if (caller?.role === "student") {
+    throw new ServiceError("FORBIDDEN", "Students can view these settings but not change them. Please contact the school office.");
+  }
+}
+
+/**
  * Simulates the server-side authorization a real backend performs on every request:
  * resolves the caller from the (mock) session and rejects roles that may not call the method.
  * DEVELOPMENT ONLY — the authoritative check belongs on the server.

@@ -17,6 +17,7 @@ import { useConfirm } from "@/components/common/confirm";
 import { NotificationPreferencesCard } from "@/features/notifications/notifications-page";
 import { StudentSecurityTab } from "@/features/student/security-tab";
 import { StudentDataExportCard } from "@/features/student/data-export-card";
+import { StudentAppearanceView, StudentProfileView, ViewOnlyNotice } from "@/features/student/settings-readonly";
 import { services } from "@/services";
 import { useAuthStore, useUser } from "@/store/auth-store";
 import { useUIStore, type Theme } from "@/store/ui-store";
@@ -224,11 +225,14 @@ export function AppearanceCard() {
 }
 
 export function PersonalSettingsTabs() {
-  // Students: their own Security tab, no Privacy tab (removed from the Student Portal by product decision),
-  // and the data export from that tab moved to Profile.
-  // Tabs are local state, not URLs, so a removed tab cannot be opened by address.
+  // Students: Settings are view only (no forms, switches, save or delete), there is no Privacy tab,
+  // and the data export from that tab is on Profile. The mock services also refuse student writes;
+  // the real API must enforce the same rule. Tabs are local state, not URLs, so a removed tab
+  // cannot be opened by address. Every other role keeps the editable settings unchanged.
   const isStudent = useUser()?.role === "student";
   return (
+    <>
+    {isStudent && <ViewOnlyNotice />}
     <Tabs defaultValue="profile">
       <TabsList>
         <TabsTrigger value="profile"><UserRound /> Profile</TabsTrigger>
@@ -237,12 +241,13 @@ export function PersonalSettingsTabs() {
         {!isStudent && <TabsTrigger value="privacy"><ShieldCheck /> Privacy</TabsTrigger>}
         <TabsTrigger value="appearance"><Palette /> Appearance</TabsTrigger>
       </TabsList>
-      <TabsContent value="profile"><ProfileTab />{isStudent && <StudentDataExportCard />}</TabsContent>
-      <TabsContent value="security">{isStudent ? <StudentSecurityTab passwordCard={<ChangePasswordCard />} /> : <SecurityTab />}</TabsContent>
-      <TabsContent value="notifications"><div className="max-w-2xl"><NotificationPreferencesCard /></div></TabsContent>
+      <TabsContent value="profile">{isStudent ? <><StudentProfileView /><StudentDataExportCard /></> : <ProfileTab />}</TabsContent>
+      <TabsContent value="security">{isStudent ? <StudentSecurityTab /> : <SecurityTab />}</TabsContent>
+      <TabsContent value="notifications"><div className="max-w-2xl"><NotificationPreferencesCard readOnly={isStudent} /></div></TabsContent>
       {!isStudent && <TabsContent value="privacy"><PrivacyTab /></TabsContent>}
-      <TabsContent value="appearance"><div className="max-w-2xl"><AppearanceCard /></div></TabsContent>
+      <TabsContent value="appearance"><div className="max-w-2xl">{isStudent ? <StudentAppearanceView /> : <AppearanceCard />}</div></TabsContent>
     </Tabs>
+    </>
   );
 }
 
@@ -250,7 +255,7 @@ export default function SettingsPage() {
   const isStudent = useUser()?.role === "student";
   return (
     <>
-      <PageHeader title="Settings" description={isStudent ? "Manage your profile, security, notifications and appearance." : "Manage your profile, security, notifications and privacy."} />
+      <PageHeader title="Settings" description={isStudent ? "View your profile, account, notification and display settings." : "Manage your profile, security, notifications and privacy."} />
       <PersonalSettingsTabs />
     </>
   );

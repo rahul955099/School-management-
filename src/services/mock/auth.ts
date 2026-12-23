@@ -8,7 +8,7 @@
 import { addDays, addHours } from "date-fns";
 import type { Role, SessionUser } from "@/types";
 import { ServiceError, type AuthService, type DemoAccount } from "../contracts";
-import { delay } from "./helpers";
+import { delay, denyStudentSettingsWrite } from "./helpers";
 import { DEMO_IDS, staff } from "./data/db";
 import { drivers } from "./data/static";
 import { SCHOOL_NAME } from "@/constants";
@@ -174,6 +174,7 @@ export const mockAuthService: AuthService = {
   },
   async changePassword(currentPassword) {
     await delay(600, 900);
+    denyStudentSettingsWrite();
     if (currentPassword !== DEMO_PASSWORD) throw new ServiceError("VALIDATION", "Your current password is incorrect.");
   },
   getDemoAccounts(): DemoAccount[] {

@@ -20,7 +20,8 @@ import type { NotificationCategory } from "@/types";
 
 const CATS = Object.keys(CATEGORY_ICON) as NotificationCategory[];
 
-export function NotificationPreferencesCard() {
+/** `readOnly` (Student Portal): shows the current preferences with every control disabled and no Save/Reset. */
+export function NotificationPreferencesCard({ readOnly = false }: { readOnly?: boolean }) {
   const user = useUser()!;
   const prefs = useQuery({ queryKey: ["notification-prefs", user.id], queryFn: () => services.notifications.getPreferences(user) });
   const [draft, setDraft] = React.useState<NotificationPreferences | null>(null);
@@ -36,7 +37,7 @@ export function NotificationPreferencesCard() {
   const set = (fn: (d: NotificationPreferences) => NotificationPreferences) => setDraft((d) => (d ? fn(structuredClone(d)) : d));
   return (
     <Card>
-      <CardHeaderRow title="Preferences" description="Choose how and when you're notified." />
+      <CardHeaderRow title="Preferences" description={readOnly ? "How and when you're notified. View only: please contact the school office to change these." : "Choose how and when you're notified."} />
       <CardContent className="space-y-6">
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Channels</p>
@@ -44,7 +45,7 @@ export function NotificationPreferencesCard() {
             {([["inApp", "In-app"], ["email", "Email"], ["sms", "SMS"], ["push", "Push notifications"]] as const).map(([k, label]) => (
               <div key={k} className="flex items-center justify-between">
                 <Label htmlFor={`ch-${k}`} className="font-normal">{label}</Label>
-                <Switch id={`ch-${k}`} checked={draft.channels[k]} onCheckedChange={(v) => set((d) => { d.channels[k] = v; return d; })} />
+                <Switch id={`ch-${k}`} checked={draft.channels[k]} disabled={readOnly} onCheckedChange={(v) => set((d) => { d.channels[k] = v; return d; })} />
               </div>
             ))}
           </div>
@@ -57,7 +58,7 @@ export function NotificationPreferencesCard() {
               return (
                 <div key={c} className="flex items-center justify-between gap-3">
                   <Label htmlFor={`cat-${c}`} className="flex items-center gap-2 font-normal"><Icon className="size-4 text-muted-foreground" /> {c}</Label>
-                  <Switch id={`cat-${c}`} checked={draft.categories[c]} disabled={c === "Emergency"} onCheckedChange={(v) => set((d) => { d.categories[c] = v; return d; })} />
+                  <Switch id={`cat-${c}`} checked={draft.categories[c]} disabled={readOnly || c === "Emergency"} onCheckedChange={(v) => set((d) => { d.categories[c] = v; return d; })} />
                 </div>
               );
             })}
@@ -67,19 +68,21 @@ export function NotificationPreferencesCard() {
         <div className="rounded-lg border p-3">
           <div className="flex items-center justify-between">
             <Label htmlFor="quiet" className="flex items-center gap-2"><Moon className="size-4" /> Quiet hours</Label>
-            <Switch id="quiet" checked={draft.quietHours.enabled} onCheckedChange={(v) => set((d) => { d.quietHours.enabled = v; return d; })} />
+            <Switch id="quiet" checked={draft.quietHours.enabled} disabled={readOnly} onCheckedChange={(v) => set((d) => { d.quietHours.enabled = v; return d; })} />
           </div>
           {draft.quietHours.enabled && (
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <div className="space-y-1"><Label htmlFor="qf" className="text-xs">From</Label><Input id="qf" type="time" value={draft.quietHours.from} onChange={(e) => set((d) => { d.quietHours.from = e.target.value; return d; })} /></div>
-              <div className="space-y-1"><Label htmlFor="qt" className="text-xs">To</Label><Input id="qt" type="time" value={draft.quietHours.to} onChange={(e) => set((d) => { d.quietHours.to = e.target.value; return d; })} /></div>
+              <div className="space-y-1"><Label htmlFor="qf" className="text-xs">From</Label><Input id="qf" type="time" value={draft.quietHours.from} readOnly={readOnly} disabled={readOnly} onChange={(e) => set((d) => { d.quietHours.from = e.target.value; return d; })} /></div>
+              <div className="space-y-1"><Label htmlFor="qt" className="text-xs">To</Label><Input id="qt" type="time" value={draft.quietHours.to} readOnly={readOnly} disabled={readOnly} onChange={(e) => set((d) => { d.quietHours.to = e.target.value; return d; })} /></div>
             </div>
           )}
         </div>
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" disabled={!dirty} onClick={() => setDraft(prefs.data!)}>Reset</Button>
-          <Button disabled={!dirty} loading={save.isPending} onClick={() => save.mutate(draft)}>Save preferences</Button>
-        </div>
+        {!readOnly && (
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" disabled={!dirty} onClick={() => setDraft(prefs.data!)}>Reset</Button>
+            <Button disabled={!dirty} loading={save.isPending} onClick={() => save.mutate(draft)}>Save preferences</Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -88,6 +91,7 @@ export function NotificationPreferencesCard() {
 export default function NotificationsPage() {
   const { query, unread, markRead, markAll, remove } = useNotifications();
   const navigate = useNavigate();
+  const user = useUser();
   const [tab, setTab] = React.useState("all");
   const [cat, setCat] = React.useState<NotificationCategory | "All">("All");
   const list = (query.data ?? []).filter((n) => (tab === "unread" ? !n.read : true) && (cat === "All" || n.category === cat));
@@ -128,7 +132,7 @@ export default function NotificationsPage() {
             ))}
           </div>
         </Card>
-        <NotificationPreferencesCard />
+        <NotificationPreferencesCard readOnly={user?.role === "student"} />
       </div>
     </>
   );

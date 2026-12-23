@@ -4,7 +4,7 @@ import { NAVIGATION } from "@/constants/navigation";
 import { can } from "@/constants/permissions";
 import type { AppNotification, ChatMessage, Conversation, NotificationCategory, Portal, SessionUser } from "@/types";
 import type { CommunicationService, NotificationPreferences, NotificationService, ProfileService, SearchResult, SearchService } from "../contracts";
-import { clone, delay, notFound } from "./helpers";
+import { clone, delay, denyStudentSettingsWrite, notFound } from "./helpers";
 import { DEMO_IDS, assignments, classById, classes, exams, staff, studentById, students, subjects, teachers } from "./data/db";
 import { conversations, meetingRequests, messages, notices, notificationsByPortal } from "./data/static";
 
@@ -54,6 +54,8 @@ export const mockNotificationService: NotificationService = {
   },
   async savePreferences(user, prefs) {
     await delay(400, 700);
+    denyStudentSettingsWrite(user);
+    denyStudentSettingsWrite();
     prefStore.set(user.id, clone(prefs));
   },
   subscribe(user, cb) {
@@ -241,6 +243,8 @@ export const mockSearchService: SearchService = {
 export const mockProfileService: ProfileService = {
   async updateProfile(user, patch) {
     await delay(500, 800);
+    denyStudentSettingsWrite(user);
+    denyStudentSettingsWrite();
     if (user.profileId === DEMO_IDS.student) {
       const s = studentById(DEMO_IDS.student)!;
       if (patch.phone) s.phone = patch.phone;

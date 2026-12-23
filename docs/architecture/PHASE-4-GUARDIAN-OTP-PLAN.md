@@ -102,6 +102,22 @@ All under `/api/v1`, school realm, CSRF and Origin checks as today. Request bodi
 | `PATCH /school/settings` (field added) | school admin (`settings.manage`) | `student_login_verification`: `off`, `new_device` or `always` |
 | `POST /delivery/webhooks/:provider` | provider only (signed) | Delivery status for sent codes |
 
+### 8.1 Student accounts: settings are view only (decided 2026-12-23)
+
+Student Settings in the frontend are read-only. The server must enforce the same rule, so hiding buttons is never the only protection:
+
+| Endpoint | Rule for the `student` role |
+|---|---|
+| `POST /auth/password/change` (exists today) | **Refuse with 403.** Students cannot change their password through the authenticated endpoint. They use the public Forgot Password flow (`/auth/password/forgot`, `verify-otp`, `reset`) or ask the school office |
+| `PATCH /me` (profile and contact details) | Refuse with 403. Corrections go through the school office |
+| `PUT /notifications/preferences` | Refuse with 403; reads (`GET`) stay allowed |
+| Guardian contact endpoints (section 4) | Already staff and guardian only; never students |
+
+- The role is taken from the server session (membership roles), never from the request body.
+- Each refusal is written to the audit log (`auth.password_change`, outcome `denied`, reason `student view-only`).
+- Tests: a student session gets 403 from each endpoint above; the same calls still succeed for teachers, parents and staff; the Forgot Password flow still works for students.
+- The frontend mock services already refuse these writes for students (development only).
+
 ## 9. Privacy and consent
 
 - India's DPDP Act 2023 requires verifiable parental consent to process children's data. Guardian verification (section 4) can double as the consent record; legal review is needed before launch.
@@ -126,6 +142,7 @@ All under `/api/v1`, school realm, CSRF and Origin checks as today. Request bodi
 ## 12. Suggested order of work
 
 1. Agree the `students` and `guardians` schema for Phase 4 as a whole.
+   - Small, separate first step: the student view-only rules in section 8.1 (no migration needed).
 2. Migration with the tables in section 3, plus RLS tests.
 3. Guardian contact verification and the admin and parent screens for it.
 4. Session device metadata plus the list and end-session endpoints (real Active sessions).

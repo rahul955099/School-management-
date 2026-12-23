@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NAVIGATION } from "@/constants/navigation";
 import { PORTAL_ROUTES } from "@/app/router";
@@ -7,7 +7,11 @@ import { services } from "@/services";
 import { renderWithProviders, signInAs, signOut } from "@/test/render";
 import type { Notice } from "@/types";
 import SettingsPage from "@/features/settings/settings-page";
+import { ConfirmProvider } from "@/components/common/confirm";
+import { useAuthStore } from "@/store/auth-store";
+import { DEMO_IDS } from "@/services/mock/data/db";
 import { StudentNoticePopup } from "./notice-popup";
+import { maskEmail, maskPhone } from "./mask";
 import { StudentSecurityTab } from "./security-tab";
 import { describeDevice } from "./session-info";
 import { POPUP_MAX, noticePriority, readDismissed, rememberDismissed, selectPopupNotices } from "./notice-utils";
@@ -120,13 +124,23 @@ describe("student notice popup", () => {
 describe("student security tab", () => {
   afterEach(() => signOut());
 
-  it("offers no fake two-step switch and shows this device", () => {
-    signInAs("student");
-    renderWithProviders(<StudentSecurityTab passwordCard={<p>password form</p>} />);
+  it("is view only: account info and this device, no password form, switch or sign-out", () => {
+    signInAs("student", { schoolName: "Test School" });
+    const view = renderWithProviders(<StudentSecurityTab />);
     expect(screen.getByText("Not available yet")).toBeInTheDocument();
-    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
     expect(screen.getByText("This device")).toBeInTheDocument();
-    expect(screen.getByText("password form")).toBeInTheDocument();
+    expect(screen.getByText("student@test.local")).toBeInTheDocument();
+    expect(screen.getByText("Test School")).toBeInTheDocument();
+    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    view.unmount();
+  });
+
+  it("masks contact details", () => {
+    expect(maskPhone("9876543210")).toBe("+91 98•••••210");
+    expect(maskEmail("rajesh.sharma@example.com")).toBe("r•••@example.com");
   });
 
   it("describes common devices", () => {
@@ -195,5 +209,72 @@ describe("student settings tabs", () => {
     expect(screen.getByRole("tab", { name: /Privacy/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Download my data/ })).not.toBeInTheDocument(); // still under Privacy for them
     view.unmount();
+  });
+});
+
+describe("student settings are view only", () => {
+  afterEach(() => signOut());
+  const WRITE_BUTTONS = /save|update|discard|delete|remove|reset|upload|sign out/i;
+
+  it("shows the student's own details and no way to edit them, on every tab", async () => {
+    const user = userEvent.setup();
+    const record = await services.students.get(DEMO_IDS.student);
+    signInAs("student", { profileId: DEMO_IDS.student, name: record.name });
+    const view = renderWithProviders(<SettingsPage />);
+    expect(screen.getByText(/view only/i)).toBeInTheDocument();
+
+    // Profile: academic, contact and guardian details; guardian contacts masked.
+    expect(await screen.findByText(record.admissionNo)).toBeInTheDocument();
+    expect(screen.getAllByText(`Grade ${record.grade}-${record.section}`).length).toBeGreaterThan(0);
+    for (const g of record.guardians) {
+      expect(screen.getByText(g.name)).toBeInTheDocument();
+      expect(document.body.textContent).not.toContain(g.phone);
+      expect(document.body.textContent).not.toContain(g.email);
+    }
+    expect(screen.getByRole("button", { name: /Download my data/ })).toBeEnabled();
+
+    for (const tab of ["Profile", "Security", "Notifications", "Appearance"]) {
+      await user.click(screen.getByRole("tab", { name: new RegExp(tab) }));
+      const panel = screen.getByRole("tabpanel");
+      if (tab === "Notifications") await within(panel).findByText("Channels");
+      expect(within(panel).queryAllByRole("textbox"), tab).toHaveLength(0);
+      expect(within(panel).queryAllByRole("combobox"), tab).toHaveLength(0);
+      expect(within(panel).queryAllByRole("radio"), tab).toHaveLength(0);
+      for (const sw of within(panel).queryAllByRole("switch")) expect(sw, tab).toBeDisabled();
+      for (const input of panel.querySelectorAll("input")) expect(input, tab).toBeDisabled();
+      expect(within(panel).queryAllByRole("button", { name: WRITE_BUTTONS }), tab).toHaveLength(0);
+    }
+    view.unmount();
+  });
+
+  it("the services refuse student writes even if called directly", async () => {
+    signInAs("student", { profileId: DEMO_IDS.student });
+    const student = useAuthStore.getState().session!.user;
+    const prefs = await services.notifications.getPreferences(student);
+    await expect(services.profile.updateProfile(student, { phone: "9000000001" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(services.notifications.savePreferences(student, prefs)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(services.auth.changePassword("Demo@1234", "N3w-Passw0rd!")).rejects.toMatchObject({ code: "FORBIDDEN" });
+    // Claiming another role in the request does not help: the session decides.
+    await expect(services.notifications.savePreferences({ ...student, role: "teacher" }, prefs)).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("other roles keep editable settings", async () => {
+    const user = userEvent.setup();
+    signInAs("teacher");
+    const teacher = useAuthStore.getState().session!.user;
+    const view = renderWithProviders(
+      <ConfirmProvider>
+        <SettingsPage />
+      </ConfirmProvider>,
+    );
+    expect(screen.queryByText(/view only/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Full name/)).toBeEnabled();
+    await user.click(screen.getByRole("tab", { name: /Security/ }));
+    expect(screen.getByRole("button", { name: "Update password" })).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Two-step verification" })).toBeEnabled();
+    view.unmount();
+    const prefs = await services.notifications.getPreferences(teacher);
+    await expect(services.notifications.savePreferences(teacher, prefs)).resolves.toBeUndefined();
   });
 });
